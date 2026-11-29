@@ -2,7 +2,7 @@
 
 Generated from tasks.json; edit the JSON and run python scripts/render_progress.py.
 
-todo: 11 | in_progress: 5 | blocked: 1 | review: 40 | done: 8
+todo: 11 | in_progress: 5 | blocked: 1 | review: 41 | done: 8
 
 | ID | Task | Owner | Status | Updated | Evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -71,5 +71,6 @@ todo: 11 | in_progress: 5 | blocked: 1 | review: 40 | done: 8
 | PAPER-021 | Update SNR_R architecture figure and fig_snr_r caption with Learn-Then-Test (LTT) calibration | Rhenel Jhon R. Sajol | review | 2026-11-19 | [exp034_architecture.png](../../paper/figures/exp034_architecture.png), [exp034_architecture.png](../../presentation/exp034_architecture.png), [fig_snr_r.tex](../../paper/figures/fig_snr_r.tex), [2026-11-19-snr-r-ltt-diagram.md](../../docs/progress/log/2026-11-19-snr-r-ltt-diagram.md) |
 | PRES-003 | Create existing DMOSpeech 2 baseline handover architecture diagram and embed in Appendix E | Rhenel Jhon R. Sajol | review | 2026-11-19 | [baseline_handover_architectures.png](../../presentation/baseline_handover_architectures.png), [baseline_handover_architectures.png](../../paper/figures/baseline_handover_architectures.png), [fig_baseline_handover.tex](../../paper/figures/fig_baseline_handover.tex), [appendices.tex](../../paper/chapters/appendices.tex), [2026-11-19-baseline-handover-diagram.md](../../docs/progress/log/2026-11-19-baseline-handover-diagram.md) |
 | PAPER-022 | Relocate the prototype to code/scheduling/prototype and add the Steps 1-8 fixed-step table to Appendix B (from PR #27) | Rhenel Jhon R. Sajol and Mark Vincent D. Limpahan | review | 2026-11-28 | [README.md](../../code/scheduling/prototype/README.md), [SNR_INVARIANT_MATH_GUIDE.md](../../code/scheduling/prototype/SNR_INVARIANT_MATH_GUIDE.md), [ltt_sim.py](../../code/analysis/ltt_sim.py), [appendices.tex](../../paper/chapters/appendices.tex), [revision-matrix.tex](../../paper/revision-matrix.tex), [2026-11-28-appendices-router-reconciliation.md](../../docs/progress/log/2026-11-28-appendices-router-reconciliation.md), [2026-11-28-rhnl3-code-and-fixed-steps.md](../../docs/progress/log/2026-11-28-rhnl3-code-and-fixed-steps.md) |
+| PROTO-003 | Redesign the prototype as an end prototype of the Chapter 3 payload router (paths k = 2, 4, 6, per-path calibrated thresholds, plain-language page, mock server) | Mark Vincent D. Limpahan | review | 2026-11-29 | [README.md](../../code/scheduling/prototype/README.md), [index.html](../../code/scheduling/prototype/web/index.html), [calibration.py](../../code/scheduling/prototype/calibration.py), [mock_server.py](../../code/scheduling/prototype/mock_server.py), [engine.py](../../code/scheduling/prototype/engine.py), [server.py](../../code/scheduling/prototype/server.py), [test_prototype_snr_invariant.py](../../code/tests/test_prototype_snr_invariant.py), [2026-11-29-prototype-end-design.md](../../docs/progress/log/2026-11-29-prototype-end-design.md) |
 
 Completion requires acceptance evidence and a recorded validation. Unassigned owners need team assignment.

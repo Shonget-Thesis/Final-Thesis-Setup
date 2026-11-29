@@ -201,12 +201,12 @@ class Engine:
         mel = x.permute(0, 2, 1) * self.tts.scale
         return self.tts.vocos.decode(mel[..., ctx["prompt_len"]:]).cpu().numpy().squeeze()
 
-    def _run_teacher_8(self, ctx, s0_gen, emit):
-        """Run Steps 0..4 of the 8-interval sway grid (t = 0 -> 0.2929) while tracking r against s_0."""
+    def _run_teacher(self, ctx, s0_gen, emit, k=si.DEFAULT_PATH):
+        """Run guided Steps 0..k of the 8-interval sway grid (t = 0 -> t_k) while tracking r against s_0."""
         state, r_trace, ep = ctx["y0"].clone(), {}, None
         plen = ctx["prompt_len"]
         t_teacher = 0.0
-        for i in si.TEACHER_STEPS:
+        for i in si.path_teacher_steps(k):
             t0 = time.perf_counter()
             v, ep = self._teacher_step(ctx, state, si.TEACHER_GRID[i])
             r_val = si.invariant_residual(ep[0, plen:, :], s0_gen)
@@ -214,10 +214,14 @@ class Engine:
             t_teacher += dt
             r_trace[i] = r_val
             emit({"phase": "teacher", "step": i, "t": si.TEACHER_GRID[i], "r": r_val,
-                  "seconds": dt, "commit": i == si.COMMIT_STEP})
-            if i < si.COMMIT_STEP:
+                  "seconds": dt, "commit": i == k, "k": int(k)})
+            if i < k:
                 state = state + (si.TEACHER_GRID[i + 1] - si.TEACHER_GRID[i]) * v
         return ep, r_trace, t_teacher
+
+    def _run_teacher_8(self, ctx, s0_gen, emit):
+        """Path k = 4 (Steps 0..4, ending at t = 0.2929), kept for the earlier callers."""
+        return self._run_teacher(ctx, s0_gen, emit, si.COMMIT_STEP)
 
     def _run_w8_reference(self, ctx):
         """Run the 21-pass Chapter 3 reference (16-interval Step 8 + 3 student steps) for comparison."""
@@ -308,6 +312,80 @@ class Engine:
         result["timings"]["total"] = time.perf_counter() - t_all
         emit({"phase": "done", "seconds": result["timings"]["total"]})
         return result
+
+
+def _path_synthesize(self, prompt, sr, prompt_text, text, seed=42, path=si.DEFAULT_PATH, lam=si.DEFAULT_LAMBDA_R,
+                     gate_db=si.SNR_GATE_DB, compare=False, progress=None):
+    """The router of Chapter 3 (algorithm alg:handover) on candidate path k with threshold lam (None: fall back to the released system).
+
+    Returns the output speech, the routing decision in plain terms, the cost C(k) and, when compare=True, the
+    released DMOSpeech 2 system (21 passes) and the other payload for listening side by side.
+    """
+    torch = self.torch
+    emit = progress or (lambda e: None)
+    k = int(path)
+    if k not in si.PATHS:
+        raise ValueError(f"path must be one of {si.PATHS}")
+    info = si.path_info(k)
+    t_all = time.perf_counter()
+    with torch.inference_mode():
+        t0 = time.perf_counter()
+        ctx = self.prepare(prompt, sr, prompt_text, text, seed)
+        t_prep = time.perf_counter() - t0
+        emit({"phase": "prepared", "prompt_snr_db": ctx["prompt_snr"], "gate_db": float(gate_db),
+              "gate_open": float(ctx["prompt_snr"]) >= float(gate_db), "lambda": lam, "path": info,
+              "frames": ctx["frames"], "seconds": t_prep})
+        timings = {"prepare": t_prep}
+        if lam is None:                                    # no threshold accepted for this path: released system
+            audio, sec = self._run_w8_reference(ctx)
+            emit({"phase": "fallback", "seconds": sec})
+            result = {"fallback": True, "payload": "released", "passes": si.W8_REFERENCE_PASSES, "path": info,
+                      "prompt_snr_db": ctx["prompt_snr"], "gate_db": float(gate_db), "lambda": None,
+                      "audio": audio, "seconds_reference": sec}
+            timings["released"] = sec
+        else:
+            t0 = time.perf_counter()
+            s0 = self._student(ctx, ctx["step_cond"], [si.DRAFT_TAU])
+            timings["draft"] = time.perf_counter() - t0
+            emit({"phase": "draft", "tau": si.DRAFT_TAU, "seconds": timings["draft"]})
+            plen = ctx["prompt_len"]
+            s0_gen = s0[0, plen:, :]
+            ep, r_trace, timings["teacher"] = self._run_teacher(ctx, s0_gen, emit, k)
+            r = r_trace[k]
+            choice = si.decide(ctx["prompt_snr"], r, lam_r=lam, gate_db=gate_db)
+            trigger, _ = si._describe_trigger(float(ctx["prompt_snr"]), float(r), float(lam), float(gate_db))
+            payload_name = si.PAYLOAD_NAMES[choice]
+            projected = si.quantile_payload(s0, ep, plen)
+            emit({"phase": "handover", "payload": payload_name, "trigger": trigger, "residual_r": r,
+                  "prompt_snr_db": ctx["prompt_snr"], "lambda": lam})
+            taus = si.path_restart_taus(k)
+            t0 = time.perf_counter()
+            x = self._student(ctx, projected if payload_name == "projected" else ep, taus)
+            timings["student"] = time.perf_counter() - t0
+            emit({"phase": "student", "seconds": timings["student"]})
+            t0 = time.perf_counter()
+            audio = self._decode(ctx, x)
+            timings["vocoder"] = time.perf_counter() - t0
+            result = {"fallback": False, "payload": payload_name, "trigger": trigger, "residual_r": float(r),
+                      "r_trace": {str(i): float(v) for i, v in sorted(r_trace.items())},
+                      "prompt_snr_db": float(ctx["prompt_snr"]), "gate_db": float(gate_db), "lambda": float(lam),
+                      "passes": info["passes"], "path": info, "audio": audio}
+            if compare:
+                other = ep if payload_name == "projected" else projected
+                t0 = time.perf_counter()
+                result["other"] = {"payload": "teacher" if payload_name == "projected" else "projected",
+                                   "audio": self._decode(ctx, self._student(ctx, other, taus)),
+                                   "seconds": time.perf_counter() - t0}
+                ref_audio, ref_sec = self._run_w8_reference(ctx)
+                result["reference"] = {"passes": si.W8_REFERENCE_PASSES, "audio": ref_audio, "seconds": ref_sec}
+        result.update({"seed": ctx["seed"], "frames": ctx["frames"], "sample_rate": SAMPLE_RATE,
+                       "audio_seconds": len(result["audio"]) / SAMPLE_RATE, "timings": timings})
+    result["timings"]["total"] = time.perf_counter() - t_all
+    emit({"phase": "done", "seconds": result["timings"]["total"]})
+    return result
+
+
+Engine.synthesize_path = _path_synthesize
 
 
 def load_example(item, condition="clean"):

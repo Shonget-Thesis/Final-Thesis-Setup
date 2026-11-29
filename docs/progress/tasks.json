@@ -1218,6 +1218,25 @@
         "docs/progress/log/2026-11-28-rhnl3-code-and-fixed-steps.md"
       ],
       "validation": "2026-11-28: latexmk -pdf -Werror main.tex and revision-matrix.tex exit 0 with no undefined references; render_progress.py, check_workspace.py and unittest pass. Pending team and adviser review."
+    },
+    {
+      "id": "PROTO-003",
+      "title": "Redesign the prototype as an end prototype of the Chapter 3 payload router (paths k = 2, 4, 6, per-path calibrated thresholds, plain-language page, mock server)",
+      "owner": "Mark Vincent D. Limpahan",
+      "status": "review",
+      "updated": "2026-11-29",
+      "acceptance": "The page shows input, live steps, output with cost, a plain 'why this result' card and folded details (comparison, path selector, calibration) without internal codes or development results; the engine runs any path in {2, 4, 6} at C(k) passes and falls back to the released system when a path has no threshold; thresholds come from calibration.json with a labelled development fallback; a standard-library mock serves the same API; unit tests and check_workspace.py pass.",
+      "evidence": [
+        "code/scheduling/prototype/README.md",
+        "code/scheduling/prototype/web/index.html",
+        "code/scheduling/prototype/calibration.py",
+        "code/scheduling/prototype/mock_server.py",
+        "code/scheduling/prototype/engine.py",
+        "code/scheduling/prototype/server.py",
+        "code/tests/test_prototype_snr_invariant.py",
+        "docs/progress/log/2026-11-29-prototype-end-design.md"
+      ],
+      "validation": "2026-11-29: unittest discover passes; stand-in model run counts C(k) passes on every path and 21 on fallback; page rendered in Chrome against the mock (desktop and mobile widths, no console errors); real DMOSpeech 2 synthesis not run in this environment. Pending team review."
     }
   ]
 }

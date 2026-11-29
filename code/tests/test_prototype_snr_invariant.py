@@ -189,23 +189,62 @@ class EngineAndInterfaceTests(unittest.TestCase):
         import server
 
         st = server.status()
-        self.assertEqual(st["method"], "snr_invariant")
-        self.assertEqual(st["passes"], 13)
+        self.assertEqual(st["mode"], "engine")
+        self.assertEqual([p["passes"] for p in st["paths"]], [10, 13, 16])
+        self.assertEqual(st["default_path"], 4)
         self.assertEqual(st["reference_passes"], 21)
-        self.assertEqual(st["paper_passes"], 30)
-        self.assertAlmostEqual(st["default_lambda_r"], si.DEFAULT_LAMBDA_R)
-        self.assertIn("pink25", st["conditions"])
-        self.assertIn("hp25", st["conditions"])
-        if (ROOT / "research/experiments/EXP-034-invariant-residual/results/quality.csv").exists():
-            rec = server._recorded()
-            self.assertEqual(len(rec), 30)
-            self.assertAlmostEqual(st["risk_calibration"]["ltt_15"]["lambda_r"], si.LTT_15_LAMBDA_R, places=12)
-            self.assertAlmostEqual(st["risk_calibration"]["ltt_10"]["lambda_r"], si.LTT_10_LAMBDA_R, places=12)
+        ids = [c["id"] for c in st["conditions"]]
+        self.assertIn("pink25", ids)
+        self.assertIn("hp25", ids)
+        self.assertIn(st["calibration"]["status"], ("development", "calibrated"))
 
     def test_ui_tokens_present(self):
         html = (ROOT / "code/scheduling/prototype/web/index.html").read_text(encoding="utf-8")
-        for token in ("SNR + Invariant Residual", "Learn-Then-Test", "CPH8", "CPQH", "EXP-034", "lam_r"):
+        for token in ("Payload Router", "Why this result", "Teacher path", "Calibration", "/api/jobs", "path"):
             self.assertIn(token, html)
+        for retired in ("CPH8", "CPQH", "EXP-034", "P25"):
+            self.assertNotIn(retired, html)
+
+
+class PathTests(unittest.TestCase):
+    def test_candidate_paths_match_chapter3(self):
+        import math
+        self.assertEqual(si.PATHS, (2, 4, 6))
+        for k in si.PATHS:
+            self.assertAlmostEqual(si.path_commit_time(k), 1 - math.cos(math.pi * k / 16))
+            self.assertEqual(si.path_passes(k), 2 * (k + 1) + 1 + (4 - k // 2))
+            self.assertEqual(len(si.path_restart_taus(k)), 4 - k // 2)
+            self.assertAlmostEqual(si.path_restart_taus(k)[0], 1 - math.cos(math.pi * (k // 2) / 8))
+        self.assertEqual([si.path_passes(k) for k in si.PATHS], [10, 13, 16])
+        self.assertEqual(si.path_restart_taus(4), si.STUDENT_RESTART_TAUS)
+        self.assertEqual(si.path_passes(4), si.METHOD_PASSES)
+
+    def test_calibration_file_and_fallback(self):
+        import json
+        import tempfile
+        import calibration as calib
+        dev = calib.load(Path(tempfile.gettempdir()) / "no-such-calibration.json")
+        self.assertEqual(dev["status"], "development")
+        self.assertAlmostEqual(calib.threshold(dev, 4), si.DEFAULT_LAMBDA_R)
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump({"alpha": 0.05, "delta": 0.1, "n": 200, "paths": {"2": {"lambda": 0.2}, "4": 0.25,
+                                                                       "6": {"lambda": None}}}, f)
+        cal = calib.load(f.name)
+        self.assertEqual(cal["status"], "calibrated")
+        self.assertAlmostEqual(calib.threshold(cal, 2), 0.2)
+        self.assertAlmostEqual(calib.threshold(cal, 4), 0.25)
+        self.assertIsNone(calib.threshold(cal, 6))
+
+    def test_mock_server_matches_paths(self):
+        import mock_server as ms
+        for k in si.PATHS:
+            a, b = ms.path_info(k), si.path_info(k)
+            self.assertEqual(a["passes"], b["passes"])
+            self.assertAlmostEqual(a["commit_time"], b["commit_time"])
+            for x, y in zip(a["restart_taus"], b["restart_taus"]):
+                self.assertAlmostEqual(x, y)
+        self.assertAlmostEqual(ms.DEVELOPMENT_LAMBDA, si.DEFAULT_LAMBDA_R)
+        self.assertEqual(ms.MOCK_SIGNALS.keys(), {c["id"] for c in ms.cond.CONDITIONS})
 
 
 if __name__ == "__main__":

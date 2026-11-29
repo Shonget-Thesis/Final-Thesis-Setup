@@ -85,6 +85,42 @@ DEFAULT_LAMBDA_R = LAMBDA_R_PRESETS["ltt_15"]["value"]
 
 estimate_prompt_snr = sd.estimate_prompt_snr
 
+# ---------------------------------------------------------------- candidate teacher paths (Chapter 3, Eq. paths)
+# Path k runs guided teacher steps 0..k on the 8-interval grid (commit time t_k = 1 - cos(pi k / 16)), makes the
+# one-pass draft s_0, routes, and restarts the student at j = k/2 for the remaining 4 - k/2 steps of its schedule.
+PATHS = (2, 4, 6)
+DEFAULT_PATH = 4
+STUDENT_SCHEDULE = [DRAFT_TAU] + list(sd.STUDENT_TAUS)      # tau_0 .. tau_3 = 0, 0.0761, 0.2929, 0.6173
+
+
+def path_teacher_steps(k):
+    return tuple(range(int(k) + 1))
+
+
+def path_commit_time(k):
+    return TEACHER_GRID[int(k)]
+
+
+def path_restart_taus(k):
+    return STUDENT_SCHEDULE[int(k) // 2:]
+
+
+def path_passes(k):
+    """C(k) = 2(k+1) + 1 + (4 - k/2): teacher with guidance, draft, student finish."""
+    k = int(k)
+    return sd.CFG_PASSES_PER_STEP * (k + 1) + DRAFT_PASSES + (4 - k // 2)
+
+
+def path_info(k):
+    return {"k": int(k), "commit_time": path_commit_time(k), "teacher_steps": int(k) + 1,
+            "teacher_passes": sd.CFG_PASSES_PER_STEP * (int(k) + 1), "draft_passes": DRAFT_PASSES,
+            "student_passes": len(path_restart_taus(k)), "restart_taus": path_restart_taus(k),
+            "passes": path_passes(k), "reference_passes": W8_REFERENCE_PASSES,
+            "saving": 1.0 - path_passes(k) / W8_REFERENCE_PASSES}
+
+
+PAYLOAD_NAMES = {"CPH8": "teacher", "CPQH": "projected"}
+
 
 def _binom_cdf(k, n, p):
     """Exact cumulative binomial probability P(X <= k) for X ~ Binomial(n, p)."""
