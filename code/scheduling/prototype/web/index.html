@@ -1,30 +1,29 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SNR + Invariant Residual Handover</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..1000&family=Google+Sans:ital,wght@0,300..900;1,300..900&display=swap">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%230284C7%22/%3E%3C/svg%3E">
+  <title>Payload Router · DMOSpeech 2 prototype</title>
   <style>
-    /* Design tokens from presentation/index.html: white field, blue = teacher, orange = invariant residual / saving. */
+    /* Design tokens from presentation/index.html: blue = teacher estimate, orange = corrected (projected) estimate. */
     :root {
       --void: #F8FAFC;
+      --card: rgba(255, 255, 255, 0.96);
       --line: rgba(15, 23, 42, 0.08);
       --line-2: rgba(15, 23, 42, 0.16);
       --fg: #0F172A;
       --muted: #334155;
       --dim: #64748B;
       --blue: #0284C7;
-      --blue-light: #38BDF8;
       --blue-dark: #0369A1;
       --blue-grad: linear-gradient(135deg, #0284C7 0%, #0070E0 55%, #1D4ED8 100%);
       --blue-soft: rgba(2, 132, 199, 0.10);
-      --student: #64748B;
       --orange: #EA580C;
-      --orange-light: #FB923C;
       --orange-dark: #C2410C;
       --orange-grad: linear-gradient(135deg, #FB923C 0%, #EA580C 52%, #C2410C 100%);
       --orange-soft: rgba(234, 88, 12, 0.10);
@@ -33,566 +32,483 @@
       --math: "Computer Modern Serif", "KaTeX_Math", "Cambria Math", "Times New Roman", serif;
       color-scheme: light;
     }
-
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    html, body { margin: 0; min-height: 100%; }
+    html, body { margin: 0; }
     body {
-      font-family: var(--font);
-      color: var(--fg);
+      font-family: var(--font); color: var(--fg); line-height: 1.5;
       background:
-        radial-gradient(950px 650px at 92% 4%, rgba(2, 132, 199, 0.14) 0%, rgba(29, 78, 216, 0.04) 50%, transparent 75%),
-        radial-gradient(850px 600px at 4% 96%, rgba(234, 88, 12, 0.12) 0%, rgba(194, 65, 12, 0.03) 50%, transparent 75%),
+        radial-gradient(900px 600px at 96% 0%, rgba(2, 132, 199, 0.12) 0%, transparent 70%),
+        radial-gradient(800px 560px at 0% 100%, rgba(234, 88, 12, 0.09) 0%, transparent 70%),
         linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px) 0 0 / 64px 64px,
         linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px) 0 0 / 64px 64px,
         var(--void);
       background-attachment: fixed;
     }
     button, input, select, textarea { font: inherit; color: inherit; }
+    i.m { font-family: var(--math); font-size: 1.08em; }
 
-    .wrap { max-width: 1480px; margin: 0 auto; padding: 28px 48px 64px; }
-    .chrome {
-      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-      font-weight: 500; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim);
-    }
-    .chrome b { font-weight: 600; color: var(--muted); }
-    .chrome .sec, .eyebrow, .bl {
-      background: var(--blue-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-    }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 24px 24px 72px; }
+    .chrome { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+              font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+    .chrome b { color: var(--muted); font-weight: 600; }
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--dim); margin-right: 8px; vertical-align: 1px; }
     .dot.ok { background: var(--blue); box-shadow: 0 0 0 4px var(--blue-soft); }
     .dot.busy { background: var(--orange); box-shadow: 0 0 0 4px var(--orange-soft); animation: pulse 1.2s ease-in-out infinite; }
     .dot.err { background: #DC2626; }
     @keyframes pulse { 50% { opacity: .35; } }
 
-    header.hero { margin: 40px 0 30px; display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: end; }
-    .eyebrow { font-size: 15px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; display: inline-block; margin-bottom: 12px; }
-    h1, h2 {
-      margin: 0; text-transform: uppercase; line-height: 1.06;
-      background: var(--dark-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    h1 { font-size: 52px; font-weight: 850; letter-spacing: -.02em; }
-    .lead { margin-top: 14px; font-size: 19px; line-height: 1.48; color: var(--muted); max-width: 66ch; }
-    .lead strong { font-weight: 700; color: var(--fg); }
-    .hl { background: var(--orange-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; }
-    .eq {
-      font-family: var(--math); font-size: 21px; color: var(--fg); padding: 12px 20px; white-space: nowrap;
-      border-left: 4px solid var(--blue); border-radius: 0 6px 6px 0;
-      background: linear-gradient(90deg, rgba(2, 132, 199, 0.10) 0%, rgba(2, 132, 199, 0.02) 70%, transparent);
-    }
-    .eq i { font-style: italic; }
-    .eq small { display: block; margin-top: 4px; font-family: var(--font); font-size: 12px; font-weight: 400; letter-spacing: .06em; color: var(--dim); }
+    .banner { margin-top: 16px; padding: 10px 14px; border-radius: 8px; font-size: 14px; color: var(--orange-dark);
+              background: var(--orange-soft); border: 1px solid rgba(234, 88, 12, 0.25); }
+    .banner.err { color: #991B1B; background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.25); }
 
-    .grid { display: grid; grid-template-columns: minmax(360px, 440px) 1fr; gap: 22px; align-items: start; }
-    .stack { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-    .panel {
-      border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px);
-      padding: 22px 26px; border-radius: 8px; position: relative; min-width: 0;
-      box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
-    }
-    .ph { font-weight: 600; font-size: 13.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-bottom: 14px;
-          display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-    .ph .n { color: var(--orange); margin-right: 8px; }
-    label.f { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin: 16px 0 7px; }
-    select, textarea, input[type=number], input[type=text] {
-      width: 100%; border: 1px solid var(--line-2); background: #FFFFFF; border-radius: 4px; padding: 10px 12px;
-      font-size: 15px; line-height: 1.45; outline: none; transition: border-color .2s ease, box-shadow .2s ease;
-    }
-    textarea { resize: vertical; min-height: 64px; }
-    select:focus, textarea:focus, input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
-    audio { width: 100%; height: 38px; margin-top: 8px; }
+    header.hero { margin: 36px 0 26px; }
+    .eyebrow { display: inline-block; margin-bottom: 10px; font-size: 13px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+               background: var(--blue-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    h1 { margin: 0; font-size: 44px; font-weight: 850; letter-spacing: -.02em; line-height: 1.05; text-transform: uppercase;
+         background: var(--dark-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .lead { margin: 14px 0 0; font-size: 18px; color: var(--muted); max-width: 64ch; }
+    .lead b { color: var(--fg); }
 
-    .btn {
-      background: #FFFFFF; border: 1px solid var(--line-2); color: var(--fg); font-weight: 400; font-size: 12.5px;
-      letter-spacing: .12em; text-transform: uppercase; padding: 8px 12px; cursor: pointer; display: inline-flex;
-      align-items: center; justify-content: center; gap: 8px; min-height: 36px; border-radius: 3px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); transition: all .2s ease;
-    }
-    .btn:hover { border-color: var(--blue); color: var(--blue); box-shadow: 0 2px 6px rgba(2, 132, 199, 0.15); }
-    .btn[aria-pressed="true"] { border-color: var(--blue); color: var(--blue-dark); background: var(--blue-soft); font-weight: 600; }
-    .btn.pri {
-      width: 100%; margin-top: 20px; min-height: 48px; font-size: 14px; font-weight: 600; color: #FFFFFF;
-      background: var(--orange-grad); border-color: transparent; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
-    }
-    .btn.pri:hover { color: #FFFFFF; background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%); box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35); }
-    .btn.pri:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+    .card { background: var(--card); border: 1px solid var(--line-2); border-radius: 12px; padding: 22px 24px; margin-top: 18px;
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.03); }
+    .ch { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+    .ch h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+    .ch .aside { font-size: 13px; color: var(--dim); }
+    label.f { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
+    label.f:first-child { margin-top: 0; }
+    .hint { font-weight: 400; color: var(--dim); }
+    select, textarea, input[type=text], input[type=number] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; font-size: 15px; }
+    textarea { min-height: 76px; resize: vertical; }
+    select:focus, textarea:focus, input:focus { outline: 2px solid var(--blue-soft); border-color: var(--blue); }
+    audio { width: 100%; height: 40px; }
+
+    .tabs { display: inline-flex; padding: 3px; border-radius: 9px; background: rgba(15, 23, 42, 0.05); margin-bottom: 16px; }
+    .tabs button { border: 0; background: transparent; padding: 7px 14px; border-radius: 7px; font-size: 14px; font-weight: 600; color: var(--dim); cursor: pointer; }
+    .tabs button.on { background: #fff; color: var(--fg); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
-    .seg2 .btn { border-radius: 0; }
-    .seg2 .btn:first-child { border-radius: 3px 0 0 3px; }
-    .seg2 .btn:last-child { border-radius: 0 3px 3px 0; margin-left: -1px; }
-    .check { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-size: 14px; color: var(--muted); line-height: 1.4; cursor: pointer; }
-    .check input { margin-top: 3px; accent-color: var(--orange); }
-    .inline { display: grid; grid-template-columns: 1fr 112px; gap: 12px; align-items: end; }
-    .note { font-size: 13px; color: var(--dim); line-height: 1.5; margin-top: 8px; }
-    .msg { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--muted); min-height: 20px; }
-    .msg.err { color: #B91C1C; }
+    .chip { border: 1px solid var(--line-2); background: #fff; border-radius: 999px; padding: 6px 13px; font-size: 14px; cursor: pointer; color: var(--muted); }
+    .chip:hover { border-color: var(--blue); }
+    .chip.on { background: var(--fg); border-color: var(--fg); color: #fff; }
+    .chip small { color: inherit; opacity: .7; margin-left: 4px; }
+    .prompt-row { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 10px; }
+    .prompt-text { font-size: 14px; color: var(--dim); font-style: italic; }
 
-    .tag {
-      display: inline-flex; align-items: center; gap: 8px; font-weight: 500; font-size: 12.5px; letter-spacing: .12em;
-      text-transform: uppercase; padding: 6px 12px; border: 1px solid var(--line-2); color: var(--muted); border-radius: 6px; white-space: nowrap;
-    }
-    .tag.b { border-color: rgba(2, 132, 199, .35); background: linear-gradient(135deg, rgba(56, 189, 248, .14) 0%, rgba(2, 132, 199, .06) 100%); color: var(--blue-dark); font-weight: 600; }
-    .tag.o { border-color: rgba(234, 88, 12, .35); background: linear-gradient(135deg, rgba(251, 146, 60, .14) 0%, rgba(234, 88, 12, .06) 100%); color: var(--orange-dark); font-weight: 600; }
+    .go { display: flex; align-items: center; gap: 16px; margin-top: 20px; flex-wrap: wrap; }
+    button.primary { border: 0; border-radius: 10px; padding: 13px 26px; font-size: 16px; font-weight: 700; color: #fff; cursor: pointer;
+                     background: var(--blue-grad); box-shadow: 0 8px 18px -8px rgba(2, 132, 199, 0.7); }
+    button.primary:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+    .go .cost { font-size: 14px; color: var(--dim); }
+    .go .cost b { color: var(--fg); }
 
-    /* SNR gate */
-    .big { font-stretch: 125%; font-weight: 850; font-size: 56px; line-height: 1; letter-spacing: -.01em;
-           background: var(--dark-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-    .big small { font-size: 22px; font-weight: 600; letter-spacing: .02em; }
-    .big.o { background: var(--orange-grad); -webkit-background-clip: text; background-clip: text; }
-    .gauge { position: relative; height: 10px; border-radius: 5px; background: rgba(15, 23, 42, .07); margin: 18px 0 8px; overflow: visible; }
-    .gauge .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 5px; background: var(--blue-grad); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
-    .gauge .fill.low { background: var(--orange-grad); }
-    .gauge .mark { position: absolute; top: -7px; bottom: -7px; width: 2px; background: var(--fg); left: 40%; }
-    .gauge .mark span { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); font-size: 11.5px; font-weight: 600; letter-spacing: .1em; color: var(--muted); white-space: nowrap; }
-    .scale { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .08em; color: var(--dim); margin-top: 22px; }
+    /* pipeline strip: the boxes of Figure 3.1 */
+    .pipe { display: grid; grid-template-columns: 1fr 1.6fr 1fr 1fr 1fr; gap: 6px; margin-top: 18px; }
+    .stage { border: 1px solid var(--line-2); border-radius: 8px; padding: 9px 10px; background: #fff; font-size: 12.5px; color: var(--dim); min-width: 0; transition: all .2s; }
+    .stage b { display: block; font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+    .stage.run { border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-soft); }
+    .stage.done { border-color: rgba(2, 132, 199, 0.45); background: linear-gradient(180deg, #fff, rgba(2, 132, 199, 0.04)); }
+    .stage.done b { color: var(--blue-dark); }
+    .stage.skip { opacity: .45; }
+    .ticks { display: flex; gap: 3px; margin-top: 5px; }
+    .ticks span { flex: 1; height: 5px; border-radius: 3px; background: rgba(15, 23, 42, 0.10); }
+    .ticks span.on { background: var(--blue); }
 
-    /* pipeline timeline: draft s0 -> teacher 0..4 (8-grid) -> router gate -> student S2..S3 */
-    .tl { display: flex; align-items: stretch; gap: 8px; margin-top: 4px; }
-    .tl .grp { display: flex; gap: 6px; min-width: 0; position: relative; }
-    .tl .grp.d { flex: 1.1; }
-    .tl .grp.t { flex: 5.5; }
-    .tl .grp.s { flex: 2.2; }
-    .tl .arrow { display: flex; align-items: center; color: var(--dim); font-size: 18px; padding: 22px 2px 0; }
-    .step { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .step .lab { font-size: 11.5px; font-weight: 600; letter-spacing: .1em; color: var(--dim); white-space: nowrap; }
-    .step .blk {
-      width: 100%; height: 46px; border-radius: 4px; border: 1px dashed var(--line-2); background: rgba(15, 23, 42, .02);
-      transition: background .35s ease, border-color .35s ease, transform .35s ease, box-shadow .35s ease; position: relative;
-      display: grid; place-items: center; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--dim);
-    }
-    .step.done .blk { border: 1px solid transparent; background: var(--blue-grad); color: #FFFFFF; box-shadow: 0 4px 12px -4px rgba(2, 132, 199, .45); }
-    .step.hand .blk { border: 1px solid transparent; background: var(--orange-grad); color: #FFFFFF; box-shadow: 0 6px 16px -4px rgba(234, 88, 12, .55); transform: translateY(-2px); }
-    .step.cph .blk { border: 1px solid transparent; background: var(--blue-grad); color: #FFFFFF; box-shadow: 0 6px 16px -4px rgba(2, 132, 199, .55); transform: translateY(-2px); }
-    .step.stu .blk { border-color: rgba(100, 116, 139, .4); }
-    .step.stu.done .blk { background: linear-gradient(135deg, #94A3B8 0%, #64748B 100%); color: #FFFFFF; box-shadow: 0 4px 12px -4px rgba(100, 116, 139, .45); }
-    .step.running .blk { animation: pulse 1s ease-in-out infinite; border-style: solid; border-color: var(--blue); }
-    .step .d { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); height: 18px; }
-    .step.hand .d { color: var(--orange-dark); font-weight: 700; }
-    .step.cph .d { color: var(--blue-dark); font-weight: 700; }
-    .step .t { font-size: 10.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
-    .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px; font-size: 12.5px; color: var(--dim); }
-    .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-    .reason { margin-top: 16px; font-size: 16.5px; line-height: 1.5; color: var(--muted); min-height: 26px; }
-    .reason strong { color: var(--fg); }
+    .out-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .badge.teacher { color: var(--blue-dark); background: var(--blue-soft); }
+    .badge.projected { color: var(--orange-dark); background: var(--orange-soft); }
+    .badge.released { color: var(--muted); background: rgba(15, 23, 42, 0.07); }
+    .badge.dev { color: var(--orange-dark); background: var(--orange-soft); }
+    .badge.cal { color: var(--blue-dark); background: var(--blue-soft); }
+    a.dl { font-size: 14px; color: var(--blue-dark); text-decoration: none; font-weight: 600; }
+    a.dl:hover { text-decoration: underline; }
+    .costline { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .costline div { font-size: 13px; color: var(--dim); }
+    .costline b { display: block; font-size: 24px; font-weight: 800; color: var(--fg); letter-spacing: -.01em; }
+    .costline b.save { background: var(--orange-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .placeholder { color: var(--dim); font-size: 15px; padding: 6px 0; }
 
-    /* residual chart */
-    svg.chart { width: 100%; height: auto; display: block; margin-top: 8px; }
-    svg.chart text { font-family: var(--font); font-size: 11px; fill: var(--dim); }
+    .why { display: grid; gap: 30px; }
+    .gauge .top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); }
+    .gauge .top b { color: var(--fg); }
+    .gauge .val { font-variant-numeric: tabular-nums; }
+    .bar { position: relative; height: 10px; border-radius: 6px; background: rgba(15, 23, 42, 0.07); margin: 8px 0 4px; }
+    .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--blue-grad); width: 0; transition: width .4s; }
+    .bar .fill.bad { background: var(--orange-grad); }
+    .bar .mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--fg); }
+    .bar .mark::after { content: attr(data-l); position: absolute; top: 18px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11.5px; color: var(--dim); }
+    .gauge .note { font-size: 13px; color: var(--dim); margin-top: 18px; }
+    .decision { padding: 13px 15px; border-radius: 9px; font-size: 15px; border-left: 4px solid var(--blue); background: var(--blue-soft); }
+    .decision.projected { border-color: var(--orange); background: var(--orange-soft); }
+    .decision.released { border-color: var(--dim); background: rgba(15, 23, 42, 0.05); }
+    .decision b { display: block; margin-bottom: 2px; }
 
-    /* cost */
-    .kv { display: grid; grid-template-columns: 1fr auto; gap: 7px 14px; margin-top: 16px; font-size: 14px; color: var(--muted); }
-    .kv b { font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; text-align: right; }
-    .pbar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: rgba(15, 23, 42, .06); margin-top: 16px; }
-    .pbar span { height: 100%; transition: width .8s cubic-bezier(.2, .8, .2, 1); width: 0; }
-    .pbar .t { background: var(--blue-grad); }
-    .pbar .s { background: linear-gradient(135deg, #94A3B8 0%, #64748B 100%); }
-    .pbar .v { background: repeating-linear-gradient(135deg, rgba(234, 88, 12, .25) 0 5px, rgba(234, 88, 12, .08) 5px 10px); }
+    details.more { margin-top: 18px; }
+    details.more > summary { cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; color: var(--blue-dark); padding: 6px 0; }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary::before { content: "▸ "; }
+    details.more[open] > summary::before { content: "▾ "; }
+    .sub { margin-top: 18px; }
+    .sub:first-of-type { margin-top: 6px; }
+    .sub h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+    .sub p { margin: 0 0 10px; font-size: 14px; color: var(--dim); }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .seg button { border: 1px solid var(--line-2); background: #fff; border-radius: 9px; padding: 10px; text-align: left; cursor: pointer; }
+    .seg button b { display: block; font-size: 15px; }
+    .seg button span { font-size: 12.5px; color: var(--dim); }
+    .seg button.on { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+    .ab { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .ab .lbl { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .ab .lbl b { color: var(--fg); }
+    table.cal { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+    table.cal th, table.cal td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+    table.cal th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); font-weight: 600; }
+    .check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--muted); }
+    .check input { margin-top: 4px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    footer { margin-top: 30px; font-size: 13px; color: var(--dim); }
 
-    .players { display: grid; gap: 14px; }
-    .players .pl { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; background: #FFFFFF; }
-    .players .pl .h { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
-    .players .pl a { color: var(--blue); font-weight: 600; text-decoration: none; letter-spacing: .08em; }
-    .log { font-size: 12.5px; line-height: 1.55; color: var(--dim); max-height: 150px; overflow: auto; margin-top: 12px; font-variant-numeric: tabular-nums; }
-
-    .cite { margin-top: 36px; display: flex; gap: 16px; align-items: baseline; font-size: 13px; color: var(--dim); line-height: 1.55; }
-    .cite::before { content: ""; flex: 0 0 34px; height: 1px; background: var(--line-2); transform: translateY(-4px); }
-
-    @media (max-width: 1100px) {
-      .grid { grid-template-columns: 1fr; }
-      header.hero { grid-template-columns: 1fr; }
-      .eq { white-space: normal; }
-    }
-    @media (max-width: 720px) {
-      .wrap { padding: 20px 16px 48px; }
-      h1 { font-size: 36px; }
-      .row2 { grid-template-columns: 1fr; }
-      .step .t { display: none; }
+    @media (max-width: 640px) {
+      h1 { font-size: 32px; }
+      .pipe { grid-template-columns: 1fr 1fr; }
+      .ab, .row, .seg { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="chrome">
-    <span><span class="sec">Shonget · DMOSpeech 2</span> · <b>SNR_R Prototype</b></span>
+    <span><b>Shonget</b> · DMOSpeech 2 · Payload Router</span>
     <span id="status"><span class="dot busy"></span>Starting…</span>
   </div>
+  <div class="banner" id="mockBanner" hidden>Mock mode: placeholder tones instead of speech, and illustrative numbers. Nothing on this page is a result.</div>
+  <div class="banner err" id="errBanner" hidden></div>
 
   <header class="hero">
-    <div>
-      <span class="eyebrow">Risk-calibrated condition-invariant handover · EXP-034 / EXP-035</span>
-      <h1>SNR + Invariant Residual</h1>
-      <p class="lead">Runs a 1-pass student draft <strong>s₀</strong> and 5 coarse 8-grid teacher steps to <strong>t = 0.2929</strong>, then routes via the <strong>Learn-Then-Test (LTT)</strong> risk-calibrated residual threshold <strong>λ<sub>r</sub></strong>. Clean prompts keep the teacher endpoint (<strong>CPH8</strong>); low SNR or high <strong>r</strong> switches to condition-safe quantile handover (<strong>CPQH</strong>). <span class="hl">13 passes vs 21 W8 or 30 P25.</span></p>
-    </div>
-    <div class="eq">
-      <i>r</i> = ‖<i>x̂</i><sub>1</sub> − <i>Q</i>(<i>x̂</i><sub>1</sub>, <i>s</i><sub>0</sub>)‖ / (‖<i>x̂</i><sub>1</sub>‖ + ε)
-      <small>SNR &lt; 20 dB or r &gt; λ<sub>r</sub> → CPQH (quantile handover) · else CPH8 · 13 passes total</small>
-    </div>
+    <span class="eyebrow">Risk-calibrated payload router</span>
+    <h1>Same voice, fewer passes</h1>
+    <p class="lead">Type a sentence and pick a short voice prompt. The router speaks it in that voice with <b id="leadPasses">13</b> forward passes instead of the released system's <b>21</b>. A calibrated check decides, for each prompt, whether to trust the teacher's estimate or to use a corrected one.</p>
   </header>
 
-  <div class="grid">
-    <!-- INPUT -->
-    <section class="panel" aria-labelledby="in-h">
-      <div class="ph" id="in-h"><span><span class="n">01</span>Input</span></div>
-      <div class="seg2" role="group" aria-label="Prompt source">
-        <button class="btn" id="srcEx" aria-pressed="true">Seed-TTS example</button>
-        <button class="btn" id="srcUp" aria-pressed="false">Upload WAV</button>
-      </div>
-
-      <div id="exBox">
-        <label class="f" for="exSel">Development speaker</label>
-        <select id="exSel"><option>Loading examples…</option></select>
-        <label class="f">Prompt condition</label>
-        <div class="chips" id="condChips" role="group" aria-label="Prompt condition"></div>
-        <p class="note" id="condNote"></p>
-      </div>
-      <div id="upBox" hidden>
-        <label class="f" for="upFile">Voice prompt (WAV or FLAC, 3–12 s)</label>
-        <input type="file" id="upFile" accept=".wav,.flac,audio/wav,audio/flac">
-      </div>
-      <audio id="promptAudio" controls preload="none"></audio>
-
-      <label class="f" for="promptText">What the prompt says</label>
-      <textarea id="promptText" rows="2" placeholder="The prompt's transcript"></textarea>
-      <label class="f" for="text">Text to speak</label>
-      <textarea id="text" rows="3" placeholder="Type a sentence"></textarea>
-
-      <label class="f">Risk threshold λ<sub>r</sub> (Learn-Then-Test)</label>
-      <div class="inline">
-        <div class="chips" id="lamChips" role="group" aria-label="Risk threshold"></div>
-        <input type="number" id="lamVal" step="0.001" min="0" max="10" aria-label="Lambda r value">
-      </div>
-      <p class="note" id="lamNote"></p>
-      <label class="f" for="seed">Seed</label>
-      <input type="number" id="seed" placeholder="auto (the experiments' seed for an example)">
-      <label class="check"><input type="checkbox" id="compare">
-        <span>Also synthesize unstabilized CPH8 (when flagged to CPQH) and the 21-pass W8 reference for side-by-side listening. Takes longer.</span></label>
-
-      <button class="btn pri" id="go" disabled>Generate</button>
-      <div class="msg" id="msg" role="status" aria-live="polite"></div>
-    </section>
-
-    <!-- DECISION -->
-    <div class="stack">
-      <div class="row2">
-        <section class="panel" aria-labelledby="g-h">
-          <div class="ph" id="g-h"><span><span class="n">02</span>SNR gate</span><span id="gateTag" class="tag">Waiting</span></div>
-          <div class="big" id="snrBig">— <small>dB</small></div>
-          <div class="gauge"><div class="fill" id="snrFill"></div><div class="mark" id="gateMark"><span>20 dB gate</span></div></div>
-          <div class="scale"><span>0 dB</span><span>50 dB</span></div>
-          <p class="note" id="gateNote">Catches heavy low-SNR noise (&lt; 20 dB). High-SNR spectral noise (gauss25/pink25/hp25) opens the gate and is caught by r &gt; λ<sub>r</sub>.</p>
-        </section>
-        <section class="panel" aria-labelledby="c-h">
-          <div class="ph" id="c-h"><span><span class="n">04</span>Cost</span><span id="saveTag" class="tag">—</span></div>
-          <div class="big" id="passBig">— <small>/ 21 W8 passes</small></div>
-          <div class="pbar" aria-hidden="true"><span class="t" id="pT"></span><span class="s" id="pS"></span><span class="v" id="pV"></span></div>
-          <div class="kv" id="kv">
-            <span>Draft s₀ (τ = 0.0)</span><b id="kvD">—</b>
-            <span>Teacher 8-grid (5 steps · 10 passes)</span><b id="kvT">—</b>
-            <span>Student restart (2 steps · 2 passes)</span><b id="kvS">—</b>
-            <span>Vocoder</span><b id="kvV">—</b>
-            <span>Total on this CPU</span><b id="kvA">—</b>
-          </div>
-        </section>
-      </div>
-
-      <section class="panel" aria-labelledby="t-h">
-        <div class="ph" id="t-h"><span><span class="n">03</span>Draft + Teacher → Router (CPH8 vs CPQH) → Student</span><span class="tag b" id="lamTag">λr = 0.340</span></div>
-        <div class="tl" id="tl" aria-live="polite"></div>
-        <div class="legend">
-          <span><i style="background:linear-gradient(135deg,#94A3B8,#64748B)"></i>Student draft s₀ &amp; completion</span>
-          <span><i style="background:var(--blue-grad)"></i>8-grid teacher / CPH8</span>
-          <span><i style="background:var(--orange-grad)"></i>Flagged → CPQH (Quantile Handover)</span>
-        </div>
-        <p class="reason" id="reason">Choose a prompt and press <strong>Generate</strong>. Steps appear live as the CPU computes them.</p>
-        <svg class="chart" id="chart" viewBox="0 0 640 175" role="img" aria-label="Invariant residual across teacher steps"></svg>
-      </section>
-
-      <section class="panel" aria-labelledby="l-h">
-        <div class="ph" id="l-h"><span><span class="n">05</span>Listen</span><span class="tag" id="speechTag">—</span></div>
-        <div class="players" id="players"><p class="note">The output appears here.</p></div>
-        <div class="log" id="log"></div>
-      </section>
+  <!-- 1. Input -->
+  <section class="card" id="inputCard">
+    <div class="ch"><h2>Voice and text</h2><span class="aside" id="exCount"></span></div>
+    <div class="tabs" role="tablist">
+      <button id="tabSample" class="on" type="button">Sample voice</button>
+      <button id="tabUpload" type="button">Upload a voice</button>
     </div>
-  </div>
 
-  <p class="cite">Development prototype on CPU running risk-calibrated SNR + Invariant Residual (SNR_R). Default λ<sub>r</sub> = 0.342 is calibrated by fixed-sequence Learn-Then-Test on EXP-034 dev speakers 31–60 (clean false-flag risk ≤ 15% at 90% confidence, p = 0.048) and verified on 30 disjoint unseen speakers in EXP-035 (10.0% clean flags, 90/90 spectral catch; strict λ<sub>r</sub> = 0.382 gives ≤ 10% risk, p = 0.042, 3.3% unseen clean flags). Examples are development speakers only; positions 31–60 display recorded Colab T4 EXP-034 outcomes. Not adviser-reviewed.</p>
+    <div id="paneSample">
+      <label class="f" for="example">Speaker</label>
+      <select id="example"></select>
+      <div class="prompt-row">
+        <audio id="promptAudio" controls preload="none"></audio>
+        <div class="prompt-text" id="promptText"></div>
+      </div>
+      <label class="f">Add damage to the prompt <span class="hint">(demonstration only)</span></label>
+      <div class="chips" id="conditions"></div>
+    </div>
+
+    <div id="paneUpload" hidden>
+      <label class="f" for="file">Voice prompt <span class="hint">(WAV or FLAC, 3–12 seconds)</span></label>
+      <input type="file" id="file" accept=".wav,.flac,audio/wav,audio/flac">
+      <label class="f" for="uploadText">What the prompt says</label>
+      <input type="text" id="uploadText" placeholder="The exact words spoken in the prompt">
+    </div>
+
+    <label class="f" for="text">Text to speak</label>
+    <textarea id="text" placeholder="Type what the voice should say"></textarea>
+
+    <div class="go">
+      <button class="primary" id="generate" type="button" disabled>Generate speech</button>
+      <span class="cost" id="goCost"></span>
+    </div>
+
+    <div class="pipe" id="pipe" aria-label="Generation steps">
+      <div class="stage" id="stDraft"><b>Draft</b>Student, 1 pass</div>
+      <div class="stage" id="stTeacher"><b>Teacher</b><span id="stTeacherTxt">—</span><div class="ticks" id="ticks"></div></div>
+      <div class="stage" id="stCheck"><b>Check</b>SNR and residual</div>
+      <div class="stage" id="stStudent"><b>Student</b><span id="stStudentTxt">—</span></div>
+      <div class="stage" id="stVocoder"><b>Vocoder</b>To audio</div>
+    </div>
+  </section>
+
+  <!-- 2. Output -->
+  <section class="card" id="outCard">
+    <div class="out-head">
+      <div class="ch" style="margin:0"><h2>Output</h2></div>
+      <span id="outBadge"></span>
+    </div>
+    <div id="outEmpty" class="placeholder">The speech will appear here.</div>
+    <div id="outBody" hidden>
+      <audio id="outAudio" controls></audio>
+      <div style="margin-top:8px"><a class="dl" id="download" href="#">Download WAV</a></div>
+      <div class="costline">
+        <div><b id="cPasses">—</b>forward passes</div>
+        <div><b id="cRef">21</b>released system</div>
+        <div><b id="cSave" class="save">—</b>fewer passes</div>
+        <div><b id="cTime">—</b>on this computer</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Why -->
+  <section class="card" id="whyCard" hidden>
+    <div class="ch"><h2>Why this result</h2><span class="aside" id="lamSource"></span></div>
+    <div class="why">
+      <div class="gauge" id="gSnr">
+        <div class="top"><span><b>Prompt check</b> · how clean the prompt is</span><span class="val" id="vSnr">—</span></div>
+        <div class="bar"><div class="fill" id="fSnr"></div><div class="mark" id="mSnr" data-l="gate"></div></div>
+      </div>
+      <div class="gauge" id="gR">
+        <div class="top"><span><b>Teacher check</b> · how far the teacher moved from the draft</span><span class="val" id="vR">—</span></div>
+        <div class="bar"><div class="fill" id="fR"></div><div class="mark" id="mR" data-l="limit"></div></div>
+      </div>
+      <div class="decision" id="decision"></div>
+    </div>
+  </section>
+
+  <!-- 4. Details -->
+  <details class="more card" id="details">
+    <summary>Compare, path and calibration</summary>
+
+    <div class="sub">
+      <h3>Listen side by side</h3>
+      <label class="check"><input type="checkbox" id="compare"> Also make the released DMOSpeech 2 output (21 passes) and the other estimate from the same starting noise. This takes longer.</label>
+      <div class="ab" id="abBody" hidden style="margin-top:12px">
+        <div><div class="lbl"><b>Released DMOSpeech 2</b> · 21 passes</div><audio id="refAudio" controls></audio></div>
+        <div><div class="lbl" id="otherLbl"><b>Other estimate</b></div><audio id="otherAudio" controls></audio></div>
+      </div>
+    </div>
+
+    <div class="sub">
+      <h3>Teacher path</h3>
+      <p>How many teacher steps to run before handing over. Each path is calibrated on its own; the evaluation will compare them and name the one to use.</p>
+      <div class="seg" id="paths"></div>
+    </div>
+
+    <div class="sub">
+      <h3>Calibration <span id="calBadge"></span></h3>
+      <p id="calSource"></p>
+      <table class="cal">
+        <thead><tr><th>Path</th><th>Threshold <i class="m">λ̂<sub>k</sub></i></th><th>Passes</th><th>Fewer than 21</th></tr></thead>
+        <tbody id="calRows"></tbody>
+      </table>
+      <p id="calParams" style="margin-top:10px"></p>
+    </div>
+
+    <div class="sub row">
+      <div><label class="f" for="seed">Seed <span class="hint">(blank: the example's own)</span></label><input type="number" id="seed" placeholder="auto"></div>
+      <div><label class="f">Prompt gate <i class="m">θ</i></label><input type="text" id="gateView" disabled></div>
+    </div>
+  </details>
+
+  <footer id="foot">Prototype of the method in Chapter 3. Sample voices are development speakers only, never calibration or test speakers. Not adviser-reviewed.</footer>
 </div>
 
 <script>
-(() => {
-  const $ = (s) => document.querySelector(s);
-  const CONDS = {
-    clean: "As recorded clean prompt (SNR_R keeps CPH8 for full prosodic variety).",
-    gauss25: "White noise at 25 dB: passes the 20 dB SNR gate, caught by r > λr → CPQH.",
-    pink25: "Pink noise at 25 dB: passes the 20 dB SNR gate, caught by r > λr → CPQH.",
-    hp25: "High-pass hiss at 25 dB: passes the 20 dB SNR gate, caught by r > λr → CPQH.",
-    noisy15: "White noise at 15 dB: below 20 dB gate → CPQH.",
-    reverb03: "Light room echo (RT60 0.3 s).",
-    reverb09: "Strong room echo (RT60 0.9 s).",
-    telephone: "Telephone band (300–3400 Hz)."
-  };
-  const S = { status: null, examples: [], src: "example", cond: "clean", lamKey: "ltt_15", job: null, since: 0, timer: null,
-              rTrace: {}, choice: null, gateOpen: null, lamR: 0.34161274793996665, uploadURL: null };
+const $ = id => document.getElementById(id);
+const S = { status: null, examples: [], source: "sample", condition: "clean", path: 4, job: null, since: 0, busy: false };
+const fmt = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x)) ? "—" : Number(x).toFixed(d);
+const pct = x => Math.round(100 * x) + "%";
+const pathOf = k => (S.status?.paths || []).find(p => p.k === k);
+const lamOf = k => S.status?.calibration?.paths?.[String(k)]?.lambda ?? null;
 
-  const fmt = (v, d = 3) => (v === null || v === undefined || Number.isNaN(v)) ? "—" : Number(v).toFixed(d);
-  const secs = (v) => v === undefined || v === null ? "—" : (v < 10 ? v.toFixed(1) : Math.round(v)) + " s";
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  function msg(text, err = false) { const m = $("#msg"); m.textContent = text; m.className = "msg" + (err ? " err" : ""); }
-  function log(line) { const l = $("#log"); l.insertAdjacentHTML("beforeend", `<div>${esc(line)}</div>`); l.scrollTop = l.scrollHeight; }
-  function setStatus(cls, text) { $("#status").innerHTML = `<span class="dot ${cls}"></span>${esc(text)}`; }
+function setStatus(cls, text) { $("status").innerHTML = `<span class="dot ${cls}"></span>${text}`; }
+function err(msg) { $("errBanner").textContent = msg; $("errBanner").hidden = !msg; }
 
-  function buildChips() {
-    $("#condChips").innerHTML = (S.status?.conditions || Object.keys(CONDS)).map((c) =>
-      `<button class="btn" data-c="${c}" aria-pressed="${c === S.cond}">${c}</button>`).join("");
-    updateNote();
-    const presets = S.status?.lambda_presets || {
-      ltt_15: { value: 0.34161274793996665, short: "0.342 · LTT (15%)", label: "" },
-      ltt_10: { value: 0.3816179751252351, short: "0.382 · LTT (10%)", label: "" },
-      empirical: { value: 0.34004843191300677, short: "0.340 · Dev Emp", label: "" },
-      snr_only: { value: 10.0, short: "Off · SNR only", label: "" }
-    };
-    $("#lamChips").innerHTML = Object.entries(presets).map(([k, p]) =>
-      `<button class="btn" data-l="${k}" aria-pressed="${k === S.lamKey}">${esc(p.short || p.value.toFixed(3))}</button>`).join("");
-    if (S.lamKey !== "custom" && presets[S.lamKey]) {
-      const val = presets[S.lamKey].value;
-      S.lamR = val;
-      $("#lamVal").value = val < 2 ? val.toFixed(4) : val.toFixed(2);
-    } else {
-      const v = parseFloat($("#lamVal").value);
-      if (!Number.isNaN(v)) S.lamR = v;
-    }
-    $("#lamNote").textContent = S.lamKey === "custom" ? "Custom λr threshold: unverified (not LTT-certified)." : (presets[S.lamKey]?.label || "");
-    $("#lamTag").textContent = S.lamR >= 5 ? "r off (SNR only)" : `λr = ${fmt(S.lamR, 3)}${S.lamKey.startsWith("ltt") ? " · LTT" : ""}`;
-  }
-
-  function buildTimeline() {
-    const grid = S.status?.teacher_grid || [0, 0.0192, 0.0761, 0.1685, 0.2929];
-    const taus = S.status?.student_taus || [0.2929, 0.6173];
-    let h = '<div class="grp d"><div class="step stu" id="sd0"><span class="lab">Draft</span><div class="blk">s₀</div><span class="d" id="ds0">—</span><span class="t">τ 0.000</span></div></div>';
-    h += '<div class="arrow" aria-hidden="true">→</div><div class="grp t">';
-    for (let i = 0; i <= 4; i++) {
-      h += `<div class="step" id="st${i}"><span class="lab">${i === 4 ? "4 · commit" : `Step ${i}`}</span>
-        <div class="blk">${i === 4 ? "x̂₁" : ""}</div><span class="d" id="r${i}">—</span><span class="t">t ${grid[i] !== undefined ? grid[i].toFixed(3) : ""}</span></div>`;
-    }
-    h += '</div><div class="arrow" aria-hidden="true">→</div><div class="grp s">';
-    taus.forEach((tau, j) => {
-      h += `<div class="step stu" id="su${j}"><span class="lab">S${j + 2}</span><div class="blk"></div><span class="d"></span><span class="t">τ ${tau.toFixed(3)}</span></div>`;
-    });
-    h += "</div>";
-    $("#tl").innerHTML = h;
-  }
-
-  function drawChart() {
-    const W = 640, H = 175, L = 44, R = 16, T = 18, B = 28;
-    const ks = [0, 1, 2, 3, 4];
-    const vals = ks.map((k) => S.rTrace[k]).filter((v) => v !== undefined);
-    const refLam = S.lamR < 5 ? S.lamR : 0.34;
-    const ymax = Math.max(refLam * 1.35, ...(vals.length ? vals : [0.8])) * 1.10;
-    const x = (k) => L + (k + 0.5) * (W - L - R) / ks.length, bw = (W - L - R) / ks.length * 0.44;
-    const y = (v) => T + (H - T - B) * (1 - v / ymax);
-    let s = "";
-    [0, ymax / 2, ymax].forEach((v) => {
-      s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(15,23,42,.07)"/>`;
-      s += `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(2)}</text>`;
-    });
-    ks.forEach((k) => {
-      const v = S.rTrace[k];
-      const lbl = k === 4 ? "r₄ (commit)" : `r${k}`;
-      s += `<text x="${x(k)}" y="${H - 8}" text-anchor="middle">${lbl}</text>`;
-      if (v === undefined) return;
-      const isFinal = k === 4;
-      const flagged = isFinal && S.choice === "CPQH";
-      const above = v > S.lamR;
-      const fill = flagged ? "url(#og)" : (above && !isFinal ? "url(#og)" : "url(#bg)");
-      s += `<rect x="${x(k) - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(2, H - B - y(v))}" rx="3" fill="${fill}"/>`;
-      s += `<text x="${x(k)}" y="${y(v) - 6}" text-anchor="middle" style="fill:${(flagged || above) ? "#C2410C" : "#334155"};font-weight:${isFinal ? 700 : 500}">${v.toFixed(3)}</text>`;
-    });
-    if (S.lamR < 5) {
-      s += `<line x1="${L}" x2="${W - R}" y1="${y(S.lamR)}" y2="${y(S.lamR)}" stroke="#EA580C" stroke-width="1.5" stroke-dasharray="6 5"/>`;
-      s += `<text x="${W - R}" y="${y(S.lamR) - 6}" text-anchor="end" style="fill:#C2410C;font-weight:600">λr = ${S.lamR.toFixed(3)}</text>`;
-    }
-    $("#chart").innerHTML = `<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0284C7"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
-      <linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#C2410C"/></linearGradient></defs>` + s;
-  }
-
-  function resetDecision() {
-    S.rTrace = {}; S.choice = null; S.gateOpen = null;
-    buildTimeline(); drawChart();
-    $("#snrBig").innerHTML = "— <small>dB</small>"; $("#snrFill").style.width = "0"; $("#gateTag").className = "tag"; $("#gateTag").textContent = "Waiting";
-    $("#passBig").innerHTML = `— <small>/ ${S.status?.reference_passes || 21} W8 passes</small>`; $("#passBig").className = "big";
-    $("#saveTag").className = "tag"; $("#saveTag").textContent = "—";
-    ["#pT", "#pS", "#pV"].forEach((id) => $(id).style.width = "0");
-    ["#kvD", "#kvT", "#kvS", "#kvV", "#kvA"].forEach((id) => $(id).textContent = "—");
-    $("#players").innerHTML = '<p class="note">Working…</p>'; $("#speechTag").textContent = "—"; $("#log").innerHTML = "";
-  }
-
-  function onEvent(e) {
-    if (e.phase === "prepared") {
-      S.gateOpen = e.gate_open;
-      const pct = Math.max(0, Math.min(100, e.prompt_snr_db / 50 * 100));
-      $("#snrBig").innerHTML = `${e.prompt_snr_db.toFixed(1)} <small>dB</small>`;
-      $("#snrFill").style.width = pct + "%"; $("#snrFill").className = "fill" + (e.gate_open ? "" : " low");
-      $("#gateMark").style.left = (e.gate_db / 50 * 100) + "%";
-      $("#gateTag").className = "tag " + (e.gate_open ? "b" : "o");
-      $("#gateTag").textContent = e.gate_open ? "Gate open · check r" : "Gate closed → CPQH";
-      $("#gateNote").textContent = e.gate_open
-        ? "SNR passed (>= 20 dB): checking invariant residual r for spectral noise."
-        : "Low SNR (< 20 dB): switched directly to Quantile Handover (CPQH).";
-      log(`prompt SNR ${e.prompt_snr_db.toFixed(1)} dB · ${e.frames} frames to generate · prepared in ${secs(e.seconds)}`);
-      $("#sd0").classList.add("running");
-    } else if (e.phase === "draft") {
-      $("#sd0").classList.remove("running"); $("#sd0").classList.add("done");
-      $("#ds0").textContent = secs(e.seconds);
-      $("#st0").classList.add("running");
-      log(`draft s0 (tau=${e.tau.toFixed(1)}, 1 pass) · ${secs(e.seconds)}`);
-    } else if (e.phase === "teacher") {
-      const el = $(`#st${e.step}`); if (!el) return;
-      el.classList.remove("running"); el.classList.add("done");
-      $(`#r${e.step}`).textContent = fmt(e.r, 3);
-      S.rTrace[e.step] = e.r;
-      const next = $(`#st${e.step + 1}`); if (next && !e.commit) next.classList.add("running");
-      drawChart();
-      log(`teacher step ${e.step}  t=${e.t.toFixed(4)}  r=${e.r.toFixed(3)}  ${secs(e.seconds)}${e.commit ? "  ← commit" : ""}`);
-    } else if (e.phase === "handover") {
-      S.choice = e.choice;
-      const commit = $("#st4");
-      commit.classList.add(e.flagged ? "hand" : "cph");
-      commit.querySelector(".blk").textContent = e.choice;
-      drawChart();
-      $("#reason").innerHTML = `Route <strong>${esc(e.choice)}</strong>: ${esc(e.reason)}.`
-        + (e.risk_certificate ? ` <span class="note" style="display:block;margin-top:4px">${esc(e.risk_certificate)}</span>` : "");
-      countUp(e.passes, e.reference_passes, e.saving);
-    } else if (e.phase === "student") {
-      [0, 1].forEach((j, n) => setTimeout(() => $(`#su${j}`).classList.add("done"), n * 140));
-      log(`student restart completion · 2 steps · ${secs(e.seconds)}`);
-    } else if (e.phase === "done") {
-      log(`done in ${secs(e.seconds)}`);
-    }
-  }
-
-  function countUp(passes, ref, saving) {
-    const el = $("#passBig"), t0 = performance.now();
-    const tick = (now) => { const p = Math.min(1, (now - t0) / 700); el.innerHTML = `${Math.round(passes * p)} <small>/ ${ref} W8 passes</small>`; if (p < 1) requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-    el.className = "big o";
-    $("#saveTag").className = "tag o";
-    $("#saveTag").textContent = `${Math.round(saving * 100)}% saved vs W8`;
-    $("#pT").style.width = (10 / ref * 100) + "%";
-    $("#pS").style.width = (3 / ref * 100) + "%";
-    $("#pV").style.width = ((ref - passes) / ref * 100) + "%";
-  }
-
-  function finish(job) {
-    const r = job.result, tm = r.timings;
-    $("#kvD").textContent = secs(tm.draft);
-    $("#kvT").textContent = secs(tm.teacher);
-    $("#kvS").textContent = secs(tm.student);
-    $("#kvV").textContent = secs(tm.vocoder);
-    $("#kvA").textContent = secs(tm.total);
-    $("#speechTag").textContent = `${r.audio_seconds.toFixed(1)} s of speech`;
-    const id = S.job, base = `/api/jobs/${id}/audio/`;
-    let h = `<div class="pl"><div class="h"><span>Prompt</span><span>${esc(job.label)}</span></div><audio controls preload="auto" src="${base}prompt"></audio></div>`;
-    h += `<div class="pl"><div class="h"><span class="bl">Output · SNR_R (${esc(r.choice)}) · ${r.passes} passes</span><a href="/api/jobs/${id}/download">Download</a></div><audio controls autoplay preload="auto" src="${base}output"></audio></div>`;
-    if (r.unstabilized && job.audio.includes("unstabilized")) {
-      h += `<div class="pl"><div class="h"><span>Without stabilization · CPH8 · ${r.unstabilized.passes} passes</span><span>same seed &amp; teacher</span></div><audio controls preload="auto" src="${base}unstabilized"></audio></div>`;
-    }
-    if (r.reference && job.audio.includes("reference")) {
-      h += `<div class="pl"><div class="h"><span>Fixed reference · W8 (Step 8) · ${r.reference.passes} passes</span><span>same seed</span></div><audio controls preload="auto" src="${base}reference"></audio></div>`;
-    }
-    $("#players").innerHTML = h;
-    msg(`Done: ${r.choice} (r = ${r.residual_r.toFixed(3)}), ${r.passes} of ${r.reference_passes} W8 passes (${Math.round(r.saving * 100)}% saved) in ${secs(tm.total)}.`);
-    const info = S.jobInfo || {}, rec = info.source === "example" ? recordFor(info.utt_id, info.cond) : null;
-    const isNearExp034 = Math.abs(r.lambda_r - 0.34004843191300677) < 0.005;
-    if (rec && info.seedAuto && isNearExp034) {
-      const same = rec.choice === r.choice;
-      $("#reason").insertAdjacentHTML("beforeend", ` <span class="tag ${same ? "b" : "o"}">T4 record (EXP-034 @ 0.340): ${esc(rec.choice)} (r=${rec.r.toFixed(3)}) · ${same ? "same decision" : "differs"}</span>`);
-    }
-  }
-
-  async function poll() {
-    try {
-      const j = await (await fetch(`/api/jobs/${S.job}?since=${S.since}`)).json();
-      j.events.forEach(onEvent); S.since += j.events.length;
-      if (j.status === "done") { finish(j); return endJob(); }
-      if (j.status === "error") { msg(j.error, true); return endJob(); }
-      if (j.status === "queued") msg("Queued…");
-      else msg("Running on the CPU… draft, teacher steps, and residual appear live.");
-    } catch (err) { msg("Lost contact with the server: " + err, true); return endJob(); }
-    S.timer = setTimeout(poll, 350);
-  }
-  function endJob() { clearTimeout(S.timer); $("#go").disabled = !S.status?.ready; setStatus("ok", "Ready · CPU"); }
-
-  async function generate() {
-    const fd = new FormData();
-    fd.append("source", S.src); fd.append("text", $("#text").value); fd.append("prompt_text", $("#promptText").value);
-    fd.append("lam_r", String(S.lamR)); fd.append("compare", $("#compare").checked ? "true" : "false");
-    if ($("#seed").value !== "") fd.append("seed", $("#seed").value);
-    if (S.src === "example") { fd.append("utt_id", $("#exSel").value); fd.append("condition", S.cond); }
-    else { const f = $("#upFile").files[0]; if (!f) return msg("Choose a WAV prompt first.", true); fd.append("file", f); }
-    S.jobInfo = { source: S.src, utt_id: $("#exSel").value, cond: S.cond, seedAuto: $("#seed").value === "" };
-    resetDecision(); $("#go").disabled = true; setStatus("busy", "Generating");
-    const res = await fetch("/api/jobs", { method: "POST", body: fd });
-    const j = await res.json();
-    if (!res.ok) { msg(j.detail || "Request failed", true); return endJob(); }
-    S.job = j.job; S.since = 0; poll();
-  }
-
-  function recordFor(utt, cond) {
-    const ex = S.examples.find((e) => e.utt_id === utt);
-    return ex && ex.recorded ? ex.recorded[cond] : null;
-  }
-  function pickExample() {
-    const ex = S.examples.find((e) => e.utt_id === $("#exSel").value); if (!ex) return;
-    $("#promptText").value = ex.prompt_text; $("#text").value = ex.gt_text;
-    $("#promptAudio").src = `/api/example_audio?utt_id=${encodeURIComponent(ex.utt_id)}&condition=${S.cond}`;
-    updateNote();
-  }
-  function updateNote() {
-    const rec = recordFor($("#exSel").value, S.cond);
-    $("#condNote").textContent = (CONDS[S.cond] || "") + (rec
-      ? ` T4 record (EXP-034): SNR ${rec.prompt_snr.toFixed(1)} dB, r=${rec.r.toFixed(3)} → ${rec.choice} (UTMOS CPH8 ${rec.utmos.CPH8.toFixed(2)} vs CPQH ${rec.utmos.CPQH.toFixed(2)}).`
-      : "");
-  }
-  function setSrc(src) {
-    S.src = src; $("#srcEx").setAttribute("aria-pressed", src === "example"); $("#srcUp").setAttribute("aria-pressed", src === "upload");
-    $("#exBox").hidden = src !== "example"; $("#upBox").hidden = src !== "upload";
-    if (src === "example") pickExample(); else { $("#promptText").value = ""; $("#promptAudio").src = S.uploadURL || ""; }
-  }
-  $("#srcEx").onclick = () => setSrc("example");
-  $("#srcUp").onclick = () => setSrc("upload");
-  $("#exSel").onchange = pickExample;
-  $("#upFile").onchange = () => { const f = $("#upFile").files[0]; if (!f) return; if (S.uploadURL) URL.revokeObjectURL(S.uploadURL); S.uploadURL = URL.createObjectURL(f); $("#promptAudio").src = S.uploadURL; };
-  $("#condChips").onclick = (ev) => { const b = ev.target.closest("[data-c]"); if (!b) return; S.cond = b.dataset.c; buildChips(); pickExample(); };
-  $("#lamChips").onclick = (ev) => { const b = ev.target.closest("[data-l]"); if (!b) return; S.lamKey = b.dataset.l; buildChips(); drawChart(); };
-  $("#lamVal").oninput = () => { S.lamKey = "custom"; const v = parseFloat($("#lamVal").value); if (!Number.isNaN(v)) S.lamR = v; buildChips(); drawChart(); };
-  $("#go").onclick = generate;
-
-  async function boot() {
-    try {
-      S.status = await (await fetch("/api/status")).json();
-    } catch { setStatus("err", "Server not reachable"); return setTimeout(boot, 2000); }
-    const st = S.status;
-    if (st.missing && st.missing.length) setStatus("err", "Missing: " + st.missing.join(", "));
+async function pollStatus() {
+  try {
+    const st = await (await fetch("/api/status")).json();
+    const first = !S.status;
+    S.status = st;
+    $("mockBanner").hidden = st.mode !== "mock";
+    if (st.ready) setStatus("ok", st.mode === "mock" ? "Mock data" : `Ready · ${st.threads} CPU threads`);
     else if (st.error) setStatus("err", "Model failed to load");
-    else if (!st.ready) setStatus("busy", "Loading model on CPU…");
-    else setStatus("ok", `Ready · CPU · ${st.threads} threads`);
-    if (st.error) msg(st.error, true);
-    $("#go").disabled = !st.ready;
-    if (!S.examples.length && st.examples) {
-      S.examples = await (await fetch("/api/examples")).json();
-      $("#exSel").innerHTML = S.examples.map((e, i) => `<option value="${esc(e.utt_id)}">${String(i + 1).padStart(2, "0")} · ${esc(e.prompt_text.slice(0, 56))}${e.prompt_text.length > 56 ? "…" : ""}${Object.keys(e.recorded || {}).length ? " · T4 record" : ""}</option>`).join("");
-      const first = S.examples.find((e) => e.utt_id === "common_voice_en_203357-common_voice_en_203358")
-        || S.examples.find((e) => Object.keys(e.recorded || {}).length > 0);
-      if (first) $("#exSel").value = first.utt_id;
-      pickExample();
-    }
-    if (!S.built) { S.built = true; buildChips(); if (!S.job) { buildTimeline(); drawChart(); } }
-    if (!st.ready && !st.error) setTimeout(boot, 2000);
+    else setStatus("busy", "Loading the model…");
+    if (st.error) err(st.error + (st.missing?.length ? ` Missing: ${st.missing.join(", ")}.` : ""));
+    if (first) { S.path = st.default_path; renderStatic(); await loadExamples(); }
+    refreshGo();
+    if (!st.ready && !st.error) setTimeout(pollStatus, 1500);
+  } catch (e) { setStatus("err", "Server not reachable"); setTimeout(pollStatus, 3000); }
+}
+
+function renderStatic() {
+  const st = S.status;
+  $("conditions").innerHTML = st.conditions.map(c =>
+    `<button type="button" class="chip${c.id === S.condition ? " on" : ""}" data-c="${c.id}" title="${c.detail}">${c.label}</button>`).join("");
+  $("conditions").onclick = e => { const b = e.target.closest(".chip"); if (!b) return;
+    S.condition = b.dataset.c; [...$("conditions").children].forEach(x => x.classList.toggle("on", x === b)); setPromptAudio(); };
+  $("paths").innerHTML = st.paths.map(p =>
+    `<button type="button" data-k="${p.k}"><b>k = ${p.k}</b><span>${p.teacher_steps} teacher steps · ${p.passes} passes · t = ${fmt(p.commit_time, 3)}</span></button>`).join("");
+  $("paths").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.path = +b.dataset.k; renderPath(); };
+  const cal = st.calibration;
+  const dev = cal.status === "development";
+  $("calBadge").innerHTML = `<span class="badge ${dev ? "dev" : "cal"}">${dev ? "Not yet calibrated" : "Calibrated"}</span>`;
+  $("calSource").textContent = dev
+    ? "Calibration has not been run yet, so every path uses the development threshold from the earlier run on path k = 4 (Appendix B). The real thresholds will come from calibration.json once the calibration is run."
+    : `Source: ${cal.source}.`;
+  $("calRows").innerHTML = st.paths.map(p => { const l = lamOf(p.k);
+    return `<tr><td>k = ${p.k}</td><td>${l === null ? "none, uses the released system" : fmt(l, 3) + (dev ? " (development)" : "")}</td><td>${p.passes}</td><td>${pct(p.saving)}</td></tr>`; }).join("");
+  $("calParams").textContent = dev ? "" :
+    `Failure limit α = ${cal.alpha}, confidence 1 − δ = ${fmt(1 - cal.delta, 2)} for all paths together, ${cal.n} calibration inputs.`;
+  $("gateView").value = `${st.gate_db} dB (fixed)`;
+  $("cRef").textContent = st.reference_passes;
+  renderPath();
+}
+
+function renderPath() {
+  [...$("paths").children].forEach(b => b.classList.toggle("on", +b.dataset.k === S.path));
+  const p = pathOf(S.path); if (!p) return;
+  const l = lamOf(S.path);
+  $("leadPasses").textContent = p.passes;
+  $("goCost").innerHTML = l === null
+    ? `Path k = ${p.k} has no accepted threshold · uses the released system (<b>${S.status.reference_passes} passes</b>)`
+    : `Path k = ${p.k} · <b>${p.passes} passes</b> instead of ${p.reference_passes}`;
+  $("ticks").innerHTML = Array.from({ length: p.teacher_steps }, () => "<span></span>").join("");
+  $("stTeacherTxt").textContent = `${p.teacher_steps} steps, ${p.teacher_passes} passes`;
+  $("stStudentTxt").textContent = `${p.student_passes} step${p.student_passes > 1 ? "s" : ""}, ${p.student_passes} pass${p.student_passes > 1 ? "es" : ""}`;
+  resetPipe();
+}
+
+async function loadExamples() {
+  try {
+    S.examples = await (await fetch("/api/examples")).json();
+    $("example").innerHTML = S.examples.map((e, i) => `<option value="${e.utt_id}">${e.speaker_id}${S.status.mode === "mock" ? "" : " · " + e.utt_id}</option>`).join("");
+    $("exCount").textContent = S.examples.length ? `${S.examples.length} development speakers` : "No examples found";
+    $("example").onchange = onExample; onExample();
+  } catch (e) { $("exCount").textContent = "Examples unavailable"; }
+}
+function currentExample() { return S.examples.find(e => e.utt_id === $("example").value); }
+function onExample() {
+  const ex = currentExample(); if (!ex) return;
+  $("promptText").textContent = `“${ex.prompt_text}”`;
+  if (!$("text").dataset.touched) $("text").value = ex.gt_text;
+  setPromptAudio(); refreshGo();
+}
+function setPromptAudio() {
+  const ex = currentExample(); if (!ex) return;
+  $("promptAudio").src = `/api/example_audio?utt_id=${encodeURIComponent(ex.utt_id)}&condition=${S.condition}`;
+}
+$("text").addEventListener("input", () => { $("text").dataset.touched = "1"; refreshGo(); });
+$("uploadText").addEventListener("input", refreshGo);
+$("file").addEventListener("change", refreshGo);
+
+function setSource(src) {
+  S.source = src;
+  $("tabSample").classList.toggle("on", src === "sample"); $("tabUpload").classList.toggle("on", src === "upload");
+  $("paneSample").hidden = src !== "sample"; $("paneUpload").hidden = src !== "upload"; refreshGo();
+}
+$("tabSample").onclick = () => setSource("sample");
+$("tabUpload").onclick = () => setSource("upload");
+
+function refreshGo() {
+  const ok = S.status?.ready && !S.busy && $("text").value.trim() &&
+    (S.source === "sample" ? !!currentExample() : ($("file").files.length && $("uploadText").value.trim()));
+  $("generate").disabled = !ok;
+}
+
+/* pipeline strip */
+const STAGES = ["stDraft", "stTeacher", "stCheck", "stStudent", "stVocoder"];
+function resetPipe() { STAGES.forEach(id => $(id).className = "stage"); [...$("ticks").children].forEach(t => t.className = ""); }
+function stage(id, cls) { $(id).className = "stage " + cls; }
+
+function onEvent(e) {
+  if (e.phase === "prepared") { stage("stDraft", "run"); }
+  else if (e.phase === "fallback") { STAGES.forEach(id => stage(id, "skip")); }
+  else if (e.phase === "draft") { stage("stDraft", "done"); stage("stTeacher", "run"); }
+  else if (e.phase === "teacher") { const t = $("ticks").children[e.step]; if (t) t.className = "on"; if (e.commit) { stage("stTeacher", "done"); stage("stCheck", "run"); } }
+  else if (e.phase === "handover") { stage("stCheck", "done"); stage("stStudent", "run"); }
+  else if (e.phase === "student") { stage("stStudent", "done"); stage("stVocoder", "run"); }
+  else if (e.phase === "done") { STAGES.forEach(id => { if (!$(id).classList.contains("skip")) stage(id, "done"); }); }
+}
+
+async function generate() {
+  err(""); S.busy = true; refreshGo(); resetPipe();
+  $("generate").textContent = "Generating…";
+  $("outEmpty").hidden = false; $("outEmpty").textContent = "Working… each step lights up above as it runs."; $("outBody").hidden = true;
+  $("outBadge").innerHTML = ""; $("whyCard").hidden = true; $("abBody").hidden = true;
+  const fd = new FormData();
+  fd.append("source", S.source === "sample" ? "example" : "upload");
+  fd.append("text", $("text").value.trim());
+  fd.append("path", S.path);
+  fd.append("compare", $("compare").checked ? "true" : "false");
+  if ($("seed").value !== "") fd.append("seed", $("seed").value);
+  if (S.source === "sample") { fd.append("utt_id", currentExample().utt_id); fd.append("condition", S.condition); }
+  else { fd.append("file", $("file").files[0]); fd.append("prompt_text", $("uploadText").value.trim()); }
+  try {
+    const r = await fetch("/api/jobs", { method: "POST", body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || "Request failed");
+    S.job = j.job; S.since = 0; poll();
+  } catch (e) { finish(); err(e.message); $("outEmpty").textContent = "The speech will appear here."; }
+}
+$("generate").onclick = generate;
+
+async function poll() {
+  try {
+    const j = await (await fetch(`/api/jobs/${S.job}?since=${S.since}`)).json();
+    j.events.forEach(onEvent); S.since += j.events.length;
+    if (j.status === "done") { showResult(j); finish(); return; }
+    if (j.status === "error") { finish(); err(j.error); $("outEmpty").textContent = "Generation failed."; return; }
+  } catch (e) { /* retry */ }
+  setTimeout(poll, 300);
+}
+function finish() { S.busy = false; $("generate").textContent = "Generate speech"; refreshGo(); }
+
+const TEXT = {
+  teacher: ["Kept the teacher's estimate.", "The prompt is clean enough, and the teacher stayed close to the draft, so its estimate was passed to the student."],
+  snr: ["Used the corrected estimate.", "The prompt is noisy: its SNR is below the gate, so the teacher's estimate was projected onto the draft's levels before the student finished."],
+  residual: ["Used the corrected estimate.", "The prompt passed the SNR gate, but the teacher moved further from the draft than the calibrated limit allows, which signals copied damage."],
+  both: ["Used the corrected estimate.", "The prompt is below the SNR gate, and the teacher also moved further from the draft than the limit allows."],
+  released: ["Used the released DMOSpeech 2 system.", "The calibration accepted no threshold for this path, so this output comes from the released system at its full cost."],
+};
+
+function showResult(j) {
+  const r = j.result, st = S.status, a = name => `/api/jobs/${S.job}/audio/${name}?t=${Date.now()}`;
+  $("outEmpty").hidden = true; $("outBody").hidden = false;
+  $("outAudio").src = a("output"); $("download").href = `/api/jobs/${S.job}/download`;
+  const kind = r.fallback ? "released" : r.payload;
+  const label = { teacher: "Teacher's estimate", projected: "Corrected estimate", released: "Released system" }[kind];
+  $("outBadge").innerHTML = `<span class="badge ${kind}">${label}</span>`;
+  $("cPasses").textContent = r.passes;
+  $("cSave").textContent = pct(1 - r.passes / st.reference_passes);
+  $("cTime").textContent = fmt(r.timings.total, 1) + " s";
+
+  $("whyCard").hidden = false;
+  const dev = st.calibration.status === "development";
+  $("lamSource").textContent = r.fallback ? "" : (dev ? "Development threshold, not calibrated" : `Calibrated threshold for path k = ${r.path.k}`);
+  const snrMax = 50, rMax = Math.max(1, (r.residual_r || 0) * 1.15);
+  const snrBad = r.prompt_snr_db < r.gate_db;
+  $("vSnr").textContent = `${fmt(r.prompt_snr_db, 1)} dB ${snrBad ? "below" : "above"} the ${r.gate_db} dB gate`;
+  $("fSnr").style.width = Math.min(100, 100 * Math.max(0, r.prompt_snr_db) / snrMax) + "%";
+  $("fSnr").classList.toggle("bad", snrBad);
+  $("mSnr").style.left = (100 * r.gate_db / snrMax) + "%"; $("mSnr").dataset.l = `gate ${r.gate_db} dB`;
+  $("gR").hidden = !!r.fallback;
+  if (!r.fallback) {
+    const rBad = r.residual_r > r.lambda;
+    $("vR").textContent = `r = ${fmt(r.residual_r)} ${rBad ? "above" : "within"} the limit ${fmt(r.lambda)}`;
+    $("fR").style.width = Math.min(100, 100 * r.residual_r / rMax) + "%";
+    $("fR").classList.toggle("bad", rBad);
+    $("mR").style.left = (100 * r.lambda / rMax) + "%"; $("mR").dataset.l = `limit λ̂ = ${fmt(r.lambda)}`;
   }
-  buildChips(); buildTimeline(); drawChart(); boot();
-})();
+  const key = r.fallback ? "released" : (r.payload === "teacher" ? "teacher" : r.trigger);
+  $("decision").className = "decision " + (r.fallback ? "released" : r.payload);
+  $("decision").innerHTML = `<b>${TEXT[key][0]}</b>${TEXT[key][1]}`;
+
+  if (j.audio.includes("reference")) {
+    $("abBody").hidden = false; $("refAudio").src = a("reference");
+    if (j.audio.includes("other")) {
+      $("otherAudio").parentElement.hidden = false; $("otherAudio").src = a("other");
+      $("otherLbl").innerHTML = `<b>${r.other.payload === "teacher" ? "Teacher's estimate" : "Corrected estimate"}</b> · the one not chosen, ${r.passes} passes`;
+    } else $("otherAudio").parentElement.hidden = true;
+    $("details").open = true;
+  }
+}
+
+pollStatus();
 </script>
 </body>
 </html>

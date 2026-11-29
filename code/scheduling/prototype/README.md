@@ -1,82 +1,80 @@
-# SNR + Invariant Residual (SNR_R) handover: local prototype
+# Payload router: local prototype
 
-A local CPU demonstration of **risk-calibrated SNR + Invariant Residual (`SNR_R`)** from `EXP-034` and `EXP-035` running DMOSpeech 2 on CPU, with a web page in the style of the proposal presentation. It is a demo, not an evaluation tool.
+A local CPU demonstration of the risk-calibrated payload router of Chapter 3, running DMOSpeech 2. You give it a short voice prompt and a sentence, and it speaks the sentence in that voice with `C(k)` forward passes instead of the released system's 21. It is a demonstration, not an evaluation tool.
 
-**What it shows:**
-1. **The 1-pass student draft $s_0$ ($\tau = 0.0$):** keeps clean prompt acoustics anchored (`1` pass).
-2. **Five guided 8-interval teacher steps ($t_0 \dots t_4 = 0.2929$, `10` CFG passes):** computed step by step on CPU while tracking the invariant residual $r = \|\hat{x}_1 - Q(\hat{x}_1, s_0)\| / (\|\hat{x}_1\| + \varepsilon)$.
-3. **Learn-Then-Test (LTT) risk-calibrated hybrid router (`SNR_R`):** if `prompt_snr < 20 dB` or $r > \hat{\lambda}_r$ (`0.3416` default at $\alpha = 0.15, \delta = 0.10$, `p = 0.048` on `EXP-034`), hands over the condition-safe **Quantile Handover (`CPQH`)**; otherwise hands over **`CPH8`** to preserve full clean prosodic variety.
-4. **Student restart completion ($\tau \in \{0.2929, 0.6173\}$, `2` passes):** `13` total passes (`38%` saved vs `21`-pass `W8`, `57%` saved vs `30`-pass paper `P25`).
+**What the page shows**
 
-**Optional side-by-side comparison:** also synthesizes unstabilized **`CPH8`** (`12` passes, when flagged to `CPQH`) and the **`21`-pass `W8`** fixed reference from the same latent and student seeds.
+1. **Voice and text:** a development speaker (or your own WAV), optional damage added to the prompt (the paper's conditions, in plain words), and the text to speak.
+2. **Generation steps, lit live:** student draft (1 pass) → teacher steps 0…k on the 8-interval grid → check (prompt SNR and residual) → student finish (`4 − k/2` steps) → vocoder.
+3. **Output:** the speech, with passes, the saving against 21, and the time on this computer.
+4. **Why this result:** the prompt SNR against the gate θ, the residual r against the path's threshold λ̂_k, and the decision in one sentence (teacher's estimate, corrected estimate, or the released system when the path has no accepted threshold).
+5. **Details (folded):** side-by-side listening against the released system and the payload not chosen; the path selector (k = 2, 4, 6, giving 10, 13 or 16 passes); the calibration in use.
+
+## Thresholds: `calibration.json`
+
+The calibration of Chapter 3 runs offline, once, and gives one threshold per path, or none. The prototype reads it from `calibration.json` beside this file (or the file named in `PROTOTYPE_CALIBRATION`):
+
+```json
+{
+  "status": "calibrated",
+  "alpha": 0.05, "delta": 0.10, "n": 200,
+  "source": "Chapter 4 calibration run, <date>",
+  "paths": {"2": {"lambda": 0.21}, "4": {"lambda": 0.25}, "6": {"lambda": null}}
+}
+```
+
+`null` means no threshold passed, so that path uses the released DMOSpeech 2 system (21 passes). The numbers above are an example of the format only. **Until the file exists**, every path uses the development threshold from the earlier development run on path k = 4 (Appendix B), and the page says "Not yet calibrated".
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `snr_invariant.py` | **The `SNR_R` method only:** `quantile_handover`, `quantile_payload`, `invariant_residual` ($r$), `decide`/`evaluate`, and constants (`theta = 20 dB`, `lambda_r = 0.340`). Model-free and UI-free; tested against `code/colab/run_invariant_residual.py` and `code/colab/run_method_comparison.py` |
-| `snr_drift.py` | Shared prompt SNR estimator (`estimate_prompt_snr`), grid constants, and preserved Chapter 3 `SNR + drift` helper |
-| `engine.py` | Loads DMOSpeech 2 from vendored `code/vendor/dmospeech2/src` (read-only) and runs `SNR_R` (`draft s_0` -> 8-grid Steps `0..4` -> `CPH8`/`CPQH` -> student completion) |
-| `server.py` | Local FastAPI web server: live step streaming, development speaker examples with `EXP-034` T4 records, and audio endpoints |
-| `web/index.html` | Interactive UI reusing `presentation/index.html` design tokens |
-| `cli.py` | Terminal mode (`--example 38 --condition gauss25 --compare` or `--prompt`) |
-| `start_prototype.bat` | Double-click launcher (CRLF preserved) |
+| `snr_invariant.py` | The router only: quantile projection `Q`, residual `r`, decision, and the candidate paths (`PATHS`, `path_passes`, `path_restart_taus`). No model and no interface |
+| `calibration.py` | Reads `calibration.json`; falls back to the development threshold |
+| `conditions.py` | Plain-language names of the prompt conditions (shared with the mock) |
+| `snr_drift.py` | Prompt SNR estimator and grid constants |
+| `engine.py` | Loads DMOSpeech 2 from `code/vendor/dmospeech2/src` (read-only) and runs the router on path k (`Engine.synthesize_path`) |
+| `server.py` | Local FastAPI web server: live steps, development examples, audio |
+| `mock_server.py` | Same API with placeholder audio and illustrative numbers, standard library only, for working on the page without the model |
+| `web/index.html` | The page (design tokens from `presentation/index.html`) |
+| `cli.py` | Terminal mode |
+| `start_prototype.bat`, `start_mock.bat` | Double-click launchers |
+| `SNR_INVARIANT_MATH_GUIDE.md` | Notes on the router's mathematics |
 
-## Run it
+## Work on the design without the model
 
-**Option 1:** double-click `code\scheduling\prototype\start_prototype.bat`.
-
-**Option 2:** from the repository root:
+Double-click `start_mock.bat`, or from the repository root:
 
 ```powershell
-.venv\Scripts\python code\scheduling\prototype\server.py
+py code\scheduling\prototype\mock_server.py
 ```
 
-The page opens at http://127.0.0.1:8765.
+It opens http://127.0.0.1:8765 with six made-up speakers, placeholder tones instead of speech, and illustrative SNR and residual values chosen so that every decision can be seen (clean keeps the teacher's estimate; hiss, rumble, echo and phone line trigger the residual; heavy hiss trips the gate). Nothing it shows is a result. Edit `web/index.html`, save, and refresh: the real server serves the same file. To preview a calibrated state or a fallback path, point `PROTOTYPE_CALIBRATION` at a test file.
+
+## Run the real prototype
+
+Needs `.venv`, `ckpts/model_85000.pt`, `ckpts/model_1500.pt` and `research/data/seed-tts-eval/en` (all git-ignored). Once, from the repository root:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+.venv\Scripts\python -m pip install -r code\scheduling\prototype\requirements.txt
+.venv\Scripts\python code\scheduling\download_ckpts.py
+.venv\Scripts\python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='zhaochenyang20/seed-tts-eval', repo_type='dataset', local_dir='research/data/seed-tts-eval', allow_patterns=['en/*'])"
+```
+
+Then double-click `start_prototype.bat`, or run `.venv\Scripts\python code\scheduling\prototype\server.py`.
 
 **Terminal mode:**
 
 ```powershell
-.venv\Scripts\python code\scheduling\prototype\cli.py --example 38 --condition gauss25 --compare
+.venv\Scripts\python code\scheduling\prototype\cli.py --example 38 --condition gauss25 --path 4 --compare
 .venv\Scripts\python code\scheduling\prototype\cli.py --prompt my_voice.wav --prompt-text "What the prompt says." --text "What to say." --out out.wav
 ```
 
-## Suggested demo (`EXP-034` recorded development examples)
-
-Development examples `#31–#60` carry recorded Colab T4 `EXP-034` metrics in the UI. Example `#38` (`common_voice_en_203357-common_voice_en_203358`, `339` frames) clearly contrasts `SNR_R` against `SNR + drift`:
-
-| Condition | Recorded `SNR` / `r` | `SNR_R` choice (`lambda_r = 0.340`) | `EXP-034` T4 UTMOS (`CPH8 -> CPQH`) |
-| --- | --- | --- | --- |
-| `clean` | `>= 20 dB`, `r = 0.253 <= 0.340` | **`CPH8`** (keeps full prosody) | `3.85` (stays `CPH8`) |
-| `gauss25` | `>= 20 dB`, `r = 0.727 > 0.340` | **`CPQH`** (caught by `r`) | `1.25 -> 4.20` |
-| `pink25` | `>= 20 dB`, `r > 0.340` | **`CPQH`** (caught by `r`) | `1.86 -> 3.76` |
-| `hp25` | `>= 20 dB`, `r > 0.340` | **`CPQH`** (caught by `r`) | `1.25 -> 4.07` |
-| `noisy15` | `< 20 dB` (gate closed) | **`CPQH`** (caught by SNR gate) | Stabilized |
-
-Switching the preset chip to **`Off · SNR only`** (`lambda_r = 10.00`) disables the residual check so `gauss25`, `pink25`, and `hp25` fall through to un-stabilized `CPH8`, reproducing the `EXP-034` failure mode side by side.
-
-## Learn-Then-Test (LTT) Risk Calibration Presets
-
-`snr_invariant.calibrate_ltt()` runs fixed-sequence binomial p-value testing ($\text{BinomCDF}(k_{\text{wrong}}, n_{\text{clean}}, \alpha) \le \delta = 0.10$) on `EXP-034` development speakers `31–60` (`n = 30` clean) and transfers the certified cutoff out-of-sample to `EXP-035` (`30` disjoint unseen speakers):
-
-| Preset (`--preset`) | $\lambda_r$ | Calibration (`EXP-034`, `n=30`) | Held-out (`EXP-035`, `30` unseen) |
-| --- | --- | --- | --- |
-| `ltt_15` *(default)* | `0.3416` | $\alpha = 0.15, \delta = 0.10$: `1/30` (`p = 0.048`) | `3/30` (`10.0%`) clean flags, **`90/90`** spectral caught, `2.8885` UTMOS |
-| `ltt_10` *(strict)* | `0.3816` | $\alpha = 0.10, \delta = 0.10$: `0/30` (`p = 0.042`) | `1/30` (`3.3%`) clean flags, `89/90` (`98.9%`) spectral caught, `2.8850` UTMOS |
-| `empirical` | `0.3400` | `EXP-033` empirical `<= 15%` rule | `3/30` (`10.0%`) clean flags, `90/90` spectral caught, `2.8885` UTMOS |
-| `snr_only` | `10.00` | Residual disabled (`< 20 dB` gate only) | `0/90` spectral caught, `2.2014` UTMOS |
-
-## Inputs
-
-- **Seed-TTS examples:** `100` development speakers only (never calibration or test), with experiment seeds.
-- **Conditions offered:** `clean`, `gauss25`, `pink25`, `hp25`, `noisy15`, `reverb03`, `reverb09`, `telephone` (`babble15` needs DEMAND and is excluded).
-- **Upload WAV/FLAC:** 3–12 s voice prompt plus its transcript.
-
-## Setup (checkpoints & environment)
-
-Uses `.venv`, `ckpts/model_85000.pt`, `ckpts/model_1500.pt`, and `research/data/seed-tts-eval/en` (see `code/scheduling/prototype/requirements.txt`). `.venv/`, `ckpts/`, and `research/data/` are git-ignored.
-
 ## Notes
 
-- **CPU only.** Wall-clock times reflect local CPU execution; forward-pass counts (`13` vs `21` `W8` / `30` `P25`) match the T4 runs identically.
-- **Development demonstration.** Not adviser-reviewed.
+- **CPU only.** Times reflect this computer; pass counts are exact (`C(k) = 2(k+1) + 1 + (4 − k/2)`).
+- **Development speakers only** in the examples, never calibration or test speakers.
+- **Conditions:** seven of the paper's eight; background babble needs the DEMAND recordings and is not offered.
+- **Not adviser-reviewed.**
