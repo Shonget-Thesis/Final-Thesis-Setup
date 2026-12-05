@@ -975,18 +975,16 @@
       "updated": "2026-11-16",
       "acceptance": "SNR + drift lives in its own file (code/scheduling/prototype/snr_drift.py) with no model or interface code and agrees with code/scheduling/sampler.py and the experiments' Chapter 3 policy; the prototype runs locally on CPU from verified checkpoints and the Seed-TTS English set, stops the teacher when the rule decides, reports SNR, drifts, the handover step and passes against the 21-pass reference, and serves an HTML page in the design of presentation/index.html; examples are development speakers only; nothing in code/vendor, the experiments or the manuscript changes.",
       "evidence": [
-        "code/scheduling/prototype/snr_drift.py",
-        "code/scheduling/prototype/engine.py",
+        "code/scheduling/prototype/pipeline.py",
         "code/scheduling/prototype/server.py",
         "code/scheduling/prototype/cli.py",
         "code/scheduling/prototype/web/index.html",
         "code/scheduling/prototype/README.md",
         "code/scheduling/prototype/requirements.txt",
         "code/scheduling/prototype/start_prototype.bat",
-        "code/tests/test_prototype_snr_drift.py",
         "docs/progress/log/2026-11-16-snr-drift-prototype.md"
       ],
-      "validation": "2026-11-16: 12 unit tests OK with the system Python and in .venv (PyTorch drift equals the sampler's exactly); checkpoints match the published SHA-256; local CPU runs reproduce EXP-031's T4 records (speaker 1 clean: SNR 28.2 dB, d1-d8 equal to 3 decimals, Step 8; speaker 5 clean: Step 4, 13 of 21 passes; speaker 5 noisy15: gate closed, Step 8); the upload path, the launcher and the page script (node --check) work. The page was not reviewed in a browser by the requester yet. Development demonstration; not adviser-reviewed."
+      "validation": "2026-11-16: 12 unit tests OK with the system Python and in .venv (PyTorch drift equals the sampler's exactly); checkpoints match the published SHA-256; local CPU runs reproduce EXP-031's T4 records (speaker 1 clean: SNR 28.2 dB, d1-d8 equal to 3 decimals, Step 8; speaker 5 clean: Step 4, 13 of 21 passes; speaker 5 noisy15: gate closed, Step 8); the upload path, the launcher and the page script (node --check) work. The page was not reviewed in a browser by the requester yet. Development demonstration; not adviser-reviewed. 2026-12-05 (PROTO-004): the SNR + drift module and its test were removed from the tree because the payload router does not use them; the rule remains in code/scheduling/sampler.py, and the files are in git history at adbd47a (code/scheduling/prototype/snr_drift.py, code/tests/test_prototype_snr_drift.py)."
     },
     {
       "id": "PAPER-014",
@@ -1046,10 +1044,9 @@
         "paper/chapters/appendices.tex",
         "paper/revision-matrix.tex",
         "presentation/index.html",
-        "code/scheduling/prototype/snr_drift.py",
         "docs/progress/log/2026-11-17-merge-origin-main.md"
       ],
-      "validation": "2026-11-17: Merged origin/main (d169bef) into rhnl-3 at e0bb5c4; verified empty diff against origin/main on all 12 non-appendix PR #19 files and reconciled paper/chapters/appendices.tex with Table A.1 Step 7, 3-objective numbering, Appendix D Steps 1-7 & prosodic variety, and STAC removal; latexmk -Werror exited 0 (paper/build/main.pdf, 90 pages, 1,182,187 bytes)."
+      "validation": "2026-11-17: Merged origin/main (d169bef) into rhnl-3 at e0bb5c4; verified empty diff against origin/main on all 12 non-appendix PR #19 files and reconciled paper/chapters/appendices.tex with Table A.1 Step 7, 3-objective numbering, Appendix D Steps 1-7 & prosodic variety, and STAC removal; latexmk -Werror exited 0 (paper/build/main.pdf, 90 pages, 1,182,187 bytes). 2026-12-05 (PROTO-004): the SNR + drift module and its test were removed from the tree because the payload router does not use them; the rule remains in code/scheduling/sampler.py, and the files are in git history at adbd47a (code/scheduling/prototype/snr_drift.py, code/tests/test_prototype_snr_drift.py)."
     },
     {
       "id": "PAPER-017",
@@ -1129,18 +1126,21 @@
       "updated": "2026-11-18",
       "acceptance": "Risk-calibrated SNR + Invariant Residual (SNR_R) with fixed-sequence binomial Learn-Then-Test (LTT) calibration is implemented in model-free code/scheduling/prototype/snr_invariant.py and verified against run_invariant_residual.py and run_method_comparison.py (NumPy + PyTorch); engine.py, server.py, cli.py, and web/index.html run the 1-pass s_0 draft + 5-step 8-grid teacher + LTT-calibrated r > lambda_r / SNR < 20 dB CPQH-vs-CPH8 router (default ltt_15 0.3416 and strict ltt_10 0.3816, plus empirical/snr_only) + 2-pass student completion (13 passes vs 21 W8 / 30 P25), expose live LTT calibration + EXP-034 T4 outcomes and pink25/hp25 conditions on development examples only, preserve code/scheduling/prototype/snr_drift.py, and pass prototype + full unittest + workspace checks without altering code/vendor or manuscript.",
       "evidence": [
-        "code/scheduling/prototype/snr_invariant.py",
-        "code/scheduling/prototype/engine.py",
+        "code/scheduling/prototype/router/quantile_projection.py",
+        "code/scheduling/prototype/router/invariant_residual.py",
+        "code/scheduling/prototype/router/routing_rule.py",
+        "code/scheduling/prototype/calibration/development_presets.py",
+        "code/scheduling/prototype/pipeline.py",
         "code/scheduling/prototype/server.py",
         "code/scheduling/prototype/cli.py",
         "code/scheduling/prototype/web/index.html",
         "code/scheduling/prototype/README.md",
         "code/scheduling/prototype/start_prototype.bat",
-        "code/tests/test_prototype_snr_drift.py",
-        "code/tests/test_prototype_snr_invariant.py",
+        "code/tests/test_prototype_router.py",
+        "code/tests/test_prototype_calibration.py",
         "docs/progress/log/2026-11-18-snr-invariant-prototype.md"
       ],
-      "validation": "2026-11-18: node --check passed on web/index.html script; prototype tests pass in .venv (with LTT calibration checks against synthetic data and EXP-034 CSV + server status risk_calibration) and full unittest + check_workspace.py pass; real CPU DMOSpeech 2 CLI runs verified on dev example common_voice_en_203357-common_voice_en_203358 (clean -> CPH8 at r=0.247 in 21.9s; gauss25 --compare -> CPQH at r=0.715 in 63.9s with CPH8 and W8 WAVs). Pending team/adviser review."
+      "validation": "2026-11-18: node --check passed on web/index.html script; prototype tests pass in .venv (with LTT calibration checks against synthetic data and EXP-034 CSV + server status risk_calibration) and full unittest + check_workspace.py pass; real CPU DMOSpeech 2 CLI runs verified on dev example common_voice_en_203357-common_voice_en_203358 (clean -> CPH8 at r=0.247 in 21.9s; gauss25 --compare -> CPQH at r=0.715 in 63.9s with CPH8 and W8 WAVs). Pending team/adviser review. 2026-12-05 (PROTO-004): the SNR + drift module and its test were removed from the tree because the payload router does not use them; the rule remains in code/scheduling/sampler.py, and the files are in git history at adbd47a (code/scheduling/prototype/snr_drift.py, code/tests/test_prototype_snr_drift.py)."
     },
     {
       "id": "PAPER-020",
@@ -1211,6 +1211,34 @@
         "docs/progress/log/2026-11-28-appendices-router-reconciliation.md"
       ],
       "validation": "2026-11-28: Synced local main and merged origin/main (531a26a) into rhnl-3; updated appendices.tex, revision-matrix.tex, and code/analysis/ltt_sim.py; latexmk -g -pdf -Werror main.tex and latexmk -pdf revision-matrix.tex exited 0 with zero undefined references/citations and zero Overfull hbox warnings in appendices.tex; python scripts/render_progress.py, python scripts/check_workspace.py, and python -m unittest discover -s code/tests pass. Pending team and adviser review."
+    },
+    {
+      "id": "PROTO-004",
+      "title": "Check the local prototype against Chapter 3 and split it into one file per architecture component",
+      "owner": "Rhenel Jhon R. Sajol",
+      "status": "review",
+      "updated": "2026-12-05",
+      "acceptance": "code/scheduling/prototype/ is organized like Chapter 3's architecture (schedule.py; backbone/ with duration predictor, teacher, student draft/finish and vocoder; router/ with prompt SNR, quantile projection, invariant residual and routing rule; calibration/ with the quality-failure rule, Chapter 3's three-path Learn-Then-Test and the pilot's development presets; pipeline.py joining them), with router/ and calibration/ free of PyTorch; the calibrator reproduces Chapter 3's numbers and agrees with code/analysis/ltt_sim.py; generation on the real DMOSpeech 2 weights is bitwise identical to the previous engine at adbd47a; tests, analysis-screen imports, progress links and Appendices A and C are updated; the unused SNR + drift module and its test are removed (the rule stays in code/scheduling/sampler.py); prototype, full unittest, workspace and LaTeX checks pass.",
+      "evidence": [
+        "code/scheduling/prototype/README.md",
+        "code/scheduling/prototype/MATH_GUIDE.md",
+        "code/scheduling/prototype/schedule.py",
+        "code/scheduling/prototype/pipeline.py",
+        "code/scheduling/prototype/backbone/teacher.py",
+        "code/scheduling/prototype/backbone/student.py",
+        "code/scheduling/prototype/router/quantile_projection.py",
+        "code/scheduling/prototype/router/invariant_residual.py",
+        "code/scheduling/prototype/router/routing_rule.py",
+        "code/scheduling/prototype/calibration/failure_rule.py",
+        "code/scheduling/prototype/calibration/learn_then_test.py",
+        "code/scheduling/prototype/calibration/development_presets.py",
+        "code/tests/test_prototype_router.py",
+        "code/tests/test_prototype_calibration.py",
+        "code/tests/test_prototype_pipeline.py",
+        "paper/chapters/appendices.tex",
+        "docs/progress/log/2026-12-05-prototype-modular-architecture.md"
+      ],
+      "validation": "2026-12-05: .venv prototype tests 36 OK; system-Python full unittest 465 OK (14 skipped), after removing the unused SNR + drift module, its test and the empty code/prototype cache folder (before the removal: 44 and 473 OK); old engine (adbd47a) vs new pipeline on the real weights, CPU, development example #38 clean and gauss25 with the released-system comparison: identical SNR, r, per-step r, band residuals, choice and pass count, and bitwise-equal output, released-system and unprojected audio; k=2 and k=6 run (10 and 16 passes) and the six-step run's r at t_2 and t_4 equals the two- and four-step runs'; the 14 code/analysis screens import in .venv (not rerun); latexmk -Werror main.tex exit 0 with no undefined references or overfull boxes. Evidence paths of PROTO-001, PROTO-002 and PAPER-016 re-pointed to the new files. Pending team/adviser review."
     }
   ]
 }

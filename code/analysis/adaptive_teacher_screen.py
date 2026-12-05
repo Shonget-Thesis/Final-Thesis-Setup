@@ -44,7 +44,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in ("code/colab", "code/prototype"):
+for p in ("code/colab", "code/scheduling/prototype"):
     sys.path.insert(0, str(ROOT / p))
 
 EXP033_QUAL = ROOT / "research/experiments/EXP-033-cheaper-teacher-path/results/quality.csv"
@@ -68,8 +68,9 @@ def pick_cases(n=5):
 
 class Teacher:
     def __init__(self):
-        import engine as en
-        self.en, self.e = en, en.Engine()
+        import examples as en
+        import pipeline
+        self.en, self.e = en, pipeline.Pipeline()
         self.torch = self.e.torch
         self.evals = 0
 
@@ -201,7 +202,7 @@ def main():
             est.update({f"P_{p}": x for p, x in leaves.items()})
             scores = {}
             for name, x in est.items():
-                audio = T.e._decode(ctx, T.student(ctx, x)).astype(np.float32)
+                audio = T.e.decode(ctx, T.student(ctx, x)).astype(np.float32)
                 scores[name] = {"utmos": float(utmos(torch.from_numpy(audio).unsqueeze(0), 24000)),
                                 "est_dist": dist(x, ref, plen)}
             case = {"utt_id": row["utt_id"], "group": group, "frames": ctx["frames"],

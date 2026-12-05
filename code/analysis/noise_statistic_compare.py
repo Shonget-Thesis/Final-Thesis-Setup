@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in ("code/colab", "code/prototype", "code/analysis"):
+for p in ("code/colab", "code/scheduling/prototype", "code/analysis"):
     sys.path.insert(0, str(ROOT / p))
 import innovation_snr_screen as ins  # noqa: E402
 import noise_color_screen as ncs  # noqa: E402
@@ -47,7 +47,7 @@ HARM = 0.3
 
 
 def statistics(x, sr, eps=1e-12):
-    import snr_drift as sd
+    from router import prompt_snr as sd
     x = np.ascontiguousarray(np.asarray(x, dtype=np.float64).squeeze())
     fr, fl = ins.frames_of(x, sr)
     spec = np.abs(np.fft.rfft(fr * np.hanning(fl), axis=1)) ** 2
@@ -84,7 +84,7 @@ def spearman(a, b):
 
 
 def main():
-    import engine as en
+    import examples as en
     import run_followup_tests as rf
     import soundfile as sf
     items = {it["utt_id"]: it for it in rf.split_items("development")}

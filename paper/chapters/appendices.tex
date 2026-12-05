@@ -95,7 +95,7 @@ Across the $30$ clean development prompts of the feasibility pilot (Appendix~\re
 
 In Algorithm~\ref{alg:ltt}, $\delta=0.10$ is split equally across the $|\mathcal{K}|=3$ candidate paths, so each path tests its ordered threshold grid $\Lambda=\{0.00,0.05,\dots,1.00\}$ at level $\delta/3 = 0.0333$ using the exact binomial p-value of \Cref{eq:pvalue}. At the study's calibration size $n=200$ and $\alpha=0.05$,
 \[
-\P\big(\mathrm{Bin}(200,0.05)\le 4\big) = \sum_{j=0}^{4}\binom{200}{j}0.05^j\,0.95^{200-j} = 0.0287 \le 0.0333,
+\P\big(\mathrm{Bin}(200,0.05)\le 4\big) = \sum_{j=0}^{4}\binom{200}{j}0.05^j\,0.95^{200-j} = 0.0264 \le 0.0333,
 \]
 whereas $5$ excess failures give $\P(\mathrm{Bin}(200,0.05)\le 5) = 0.0623 > 0.0333$ (matching Table~\ref{tab:samplesize}). Table~\ref{tab:app-ltt} illustrates how Algorithm~\ref{alg:ltt} steps through one path's ordered grid at $n=200$ and then selects $\hat k = \min\{k\in\mathcal K : \hat\lambda^{(k)}\ne\textsc{none}\}$.
 
@@ -110,7 +110,7 @@ Grid $g$ & $\lambda_g$ & Excess failures $n\hat R_{k,g}$ & $p_{k,g}$ (\Cref{eq:p
 \midrule
 1--3 & 0.00--0.10 & 2 & 0.0023 & yes & accept, continue \\
 4--6 & 0.15--0.25 & 3 & 0.0090 & yes & accept, continue \\
-7--9 & 0.30--0.40 & 4 & 0.0287 & yes & accept, continue \\
+7--9 & 0.30--0.40 & 4 & 0.0264 & yes & accept, continue \\
 10 & 0.45 & 5 & 0.0623 & no & stop ($\hat\lambda^{(k)}=0.40$) \\
 11--21 & 0.50--1.00 & --- & not tested & --- & --- \\
 \bottomrule
@@ -205,7 +205,7 @@ $n$ & Method & $\P(R\le\alpha)$ & Mean $R$ & Mean $C$ & Fallback & $\hat k=2$ (1
 
 The study's prototype (\nolinkurl{code/scheduling/prototype/}) is an inference-time module and local demonstration rather than an end-user clinical application: it wraps the released DMOSpeech~2 networks with the payload router of Section~\ref{sec:architecture} without altering any model weights. Figure~\ref{fig:glance} summarizes what the prototype changes relative to the released sampler. Every utterance runs the same shortened teacher path and student schedule, while the router decides per utterance \emph{what} crosses at the handover---passing the teacher's own estimate $\hat x_1$ when safe, or replacing each band's value distribution with that of the clean student draft via $Q(\hat x_1,s_0)$ when prompt noise or a large residual $r$ is detected.
 
-To demonstrate the routing mechanism before the confirmatory calibration split is touched, the current prototype (\texttt{snr\_invariant.py}, \texttt{engine.py}, \texttt{server.py}, and \texttt{cli.py} in \nolinkurl{code/scheduling/prototype/}) executes the midpoint four-step path ($k=4$, $t_4=0.2929$, $j=2$, $13$ forward passes) on a central processing unit using exploratory development presets ($\lambda_r=0.342$ and $0.382$ from the feasibility pilot of Appendix~\ref{app:snr-r}, rather than the final $(\hat k,\hat\lambda_r)$ that Algorithm~\ref{alg:ltt} will select on the calibration split). For any selected development speaker or uploaded prompt, the web interface streams the one-pass student draft $s_0$, the guided 8-interval teacher steps to $t_4$, the prompt SNR $\hat S$ against $\theta=20$~dB, the per-band invariant residual $r$, the chosen payload ($\hat x_1$ vs.\ $Q(\hat x_1,s_0)$), and optional side-by-side synthesis of the 21-pass released system from identical seeds. Table~\ref{tab:samples} lists three sample conditions on one development speaker.
+The prototype's code follows the architecture of Section~\ref{sec:architecture}, with one folder per component group of Table~\ref{tab:components}: the frozen backbone (\nolinkurl{backbone/}: duration predictor, teacher, student draft and finishing steps, vocoder), the router (\nolinkurl{router/}: prompt SNR estimate, quantile projection, invariant residual and routing rule, one file each), and the offline calibrator (\nolinkurl{calibration/}: quality-failure rule and the Learn-Then-Test selection of Algorithm~\ref{alg:ltt}). The file \nolinkurl{pipeline.py} joins them in the order of Algorithm~\ref{alg:handover}, and \nolinkurl{server.py} and \nolinkurl{cli.py} provide the web and terminal interfaces. To demonstrate the routing mechanism before the confirmatory calibration split is touched, the prototype executes the midpoint four-step path by default ($k=4$, $t_4=0.2929$, $j=2$, $13$ forward passes; the two- and six-step paths can also be selected) on a central processing unit using exploratory development presets ($\lambda_r=0.342$ and $0.382$ from the feasibility pilot of Appendix~\ref{app:snr-r}, rather than the final $(\hat k,\hat\lambda_r)$ that Algorithm~\ref{alg:ltt} will select on the calibration split). For any selected development speaker or uploaded prompt, the web interface streams the one-pass student draft $s_0$, the guided 8-interval teacher steps to $t_4$, the prompt SNR $\hat S$ against $\theta=20$~dB, the per-band invariant residual $r$, the chosen payload ($\hat x_1$ vs.\ $Q(\hat x_1,s_0)$), and optional side-by-side synthesis of the 21-pass released system from identical seeds. Table~\ref{tab:samples} lists three sample conditions on one development speaker.
 
 \begin{table}[!htbp]
 \centering\small
@@ -222,7 +222,7 @@ Heavy noise (white, 15~dB) & 17.7~dB & 0.648 & Gate closed ($\hat S<20$~dB) and 
 \end{tabularx}
 \end{table}
 
-For the confirmatory experiments on the Tesla T4 GPU, the same model-free routing functions (\texttt{quantile\_payload}, \texttt{invariant\_residual}, and \texttt{decide}) are shared across candidate paths $k\in\mathcal{K}=\{2,4,6\}$ and verified by the pre-experiment checks of Section~\ref{sec:tools}: bit-identical seeded outputs, $Q(x,x)=x$ and $r(x,x)=0$, preserved draft prompt frames, exact forward-pass counts matching Table~\ref{tab:cost}, exact consistency between single-run six-step checkpoints and standalone $k\in\{2,4\}$ runs, and exact baseline reproduction on fallback.
+The routing functions (\texttt{quantile\_payload}, \texttt{invariant\_residual}, and \texttt{decide}) do not call the networks and are shared by all candidate paths $k\in\mathcal{K}=\{2,4,6\}$. On the central processing unit, the prototype's tests already cover four of the pre-experiment checks of Section~\ref{sec:tools}: $Q(x,x)=x$ and $r(x,x)=0$, preserved draft prompt frames, forward-pass counts matching Table~\ref{tab:cost} for every candidate path, and equal endpoint estimates at $t_2$ and $t_4$ between one six-step run and separate two- and four-step runs. The repeatability check and the exact reproduction of the released system on fallback remain to be run on the Tesla T4 GPU before the confirmatory experiments.
 
 \begin{landscape}
 \begin{figure}[p]

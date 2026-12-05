@@ -45,7 +45,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in ("code/colab", "code/prototype"):
+for p in ("code/colab", "code/scheduling/prototype"):
     sys.path.insert(0, str(ROOT / p))
 
 EXPS = ROOT / "research/experiments"
@@ -114,9 +114,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--demand_dir", default=str(ROOT / "research/data/demand"))
     a = ap.parse_args()
-    import engine as en
+    import examples as en
     import run_followup_tests as rf
-    import snr_drift as sd
+    from router import prompt_snr as sd
     import soundfile as sf
     babble, demand_sha = load_babble(a.demand_dir)
     items = {it["utt_id"]: it for it in rf.split_items("development")}
