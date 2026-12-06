@@ -1,0 +1,51 @@
+<!-- 13 PAYLOAD AND SIGNALS -->
+<section class="scene" data-ch="3" data-sec="3.6" data-dur="85" data-title="Corrected Payload and Signals">
+  <p class="eyebrow b fade" data-t="100">Sections 3.6.2–3.6.5 · Quantile Projection, Residual, Prompt SNR</p>
+  <h2 class="b up" data-t="250">The Corrected Payload &amp; Two Signals</h2>
+  <div class="pl">
+    <div class="stack" style="gap:14px">
+      <div class="panel b up" data-t="600" style="padding:20px 24px 12px">
+        <div class="ph">Quantile projection · one band, four frames (Appendix A)</div>
+        <svg class="qp" viewBox="0 0 780 290" role="img" aria-label="Worked example of the quantile projection in one band over four frames. Teacher values 2, 5, 3, 1 have ranks 2, 4, 3, 1. Draft values 0.5, 1.5, 1.0, 2.5. The projection places the draft values in the teacher order: 1.0, 2.5, 1.5, 0.5."><defs><marker id="qpA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748B" /></marker></defs><g class="b up" data-t="900"><text class="gl" x="10" y="22">Teacher x̂₁</text><text class="gs" x="10" y="42">gives the order in time</text><rect x="10" y="180" width="42" height="60" rx="4" fill="url(#qpT)" /><text class="gv" x="31" y="172" text-anchor="middle">2</text><text class="gf" x="31" y="262" text-anchor="middle">f1</text><text class="gr" x="31" y="281" text-anchor="middle">rank 2</text><rect x="68" y="90" width="42" height="150" rx="4" fill="url(#qpT)" /><text class="gv" x="89" y="82" text-anchor="middle">5</text><text class="gf" x="89" y="262" text-anchor="middle">f2</text><text class="gr" x="89" y="281" text-anchor="middle">rank 4</text><rect x="126" y="150" width="42" height="90" rx="4" fill="url(#qpT)" /><text class="gv" x="147" y="142" text-anchor="middle">3</text><text class="gf" x="147" y="262" text-anchor="middle">f3</text><text class="gr" x="147" y="281" text-anchor="middle">rank 3</text><rect x="184" y="210" width="42" height="30" rx="4" fill="url(#qpT)" /><text class="gv" x="205" y="202" text-anchor="middle">1</text><text class="gf" x="205" y="262" text-anchor="middle">f4</text><text class="gr" x="205" y="281" text-anchor="middle">rank 1</text><line x1="4" y1="240" x2="232" y2="240" stroke="#94A3B8" stroke-width="1.5" /></g><g class="b up" data-t="1400"><text class="gl" x="282" y="22">Draft s₀</text><text class="gs" x="282" y="42">gives the values</text><rect x="282" y="225" width="42" height="15" rx="4" fill="url(#qpS)" /><text class="gv" x="303" y="217" text-anchor="middle">0.5</text><text class="gf" x="303" y="262" text-anchor="middle">f1</text><rect x="340" y="195" width="42" height="45" rx="4" fill="url(#qpS)" /><text class="gv" x="361" y="187" text-anchor="middle">1.5</text><text class="gf" x="361" y="262" text-anchor="middle">f2</text><rect x="398" y="210" width="42" height="30" rx="4" fill="url(#qpS)" /><text class="gv" x="419" y="202" text-anchor="middle">1</text><text class="gf" x="419" y="262" text-anchor="middle">f3</text><rect x="456" y="165" width="42" height="75" rx="4" fill="url(#qpS)" /><text class="gv" x="477" y="157" text-anchor="middle">2.5</text><text class="gf" x="477" y="262" text-anchor="middle">f4</text><line x1="276" y1="240" x2="504" y2="240" stroke="#94A3B8" stroke-width="1.5" /></g><g class="b up" data-t="2000"><text class="gl" x="554" y="22">Projection Q</text><text class="gs" x="554" y="42">draft values, teacher order</text><rect x="554" y="210" width="42" height="30" rx="4" fill="url(#qpO)" /><text class="gv" x="575" y="202" text-anchor="middle">1</text><text class="gf" x="575" y="262" text-anchor="middle">f1</text><text class="gr" x="575" y="281" text-anchor="middle">rank 2</text><rect x="612" y="165" width="42" height="75" rx="4" fill="url(#qpO)" /><text class="gv" x="633" y="157" text-anchor="middle">2.5</text><text class="gf" x="633" y="262" text-anchor="middle">f2</text><text class="gr" x="633" y="281" text-anchor="middle">rank 4</text><rect x="670" y="195" width="42" height="45" rx="4" fill="url(#qpO)" /><text class="gv" x="691" y="187" text-anchor="middle">1.5</text><text class="gf" x="691" y="262" text-anchor="middle">f3</text><text class="gr" x="691" y="281" text-anchor="middle">rank 3</text><rect x="728" y="225" width="42" height="15" rx="4" fill="url(#qpO)" /><text class="gv" x="749" y="217" text-anchor="middle">0.5</text><text class="gf" x="749" y="262" text-anchor="middle">f4</text><text class="gr" x="749" y="281" text-anchor="middle">rank 1</text><line x1="548" y1="240" x2="776" y2="240" stroke="#94A3B8" stroke-width="1.5" /></g><path class="b draw" data-t="1900" d="M236 140 H270" stroke="#64748B" stroke-width="2" fill="none" marker-end="url(#qpA)"/><path class="b draw" data-t="1900" d="M508 140 H542" stroke="#64748B" stroke-width="2" fill="none" marker-end="url(#qpA)"/><defs><linearGradient id="qpT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0284C7"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient><linearGradient id="qpS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94A3B8"/><stop offset="1" stop-color="#64748B"/></linearGradient><linearGradient id="qpO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#C2410C"/></linearGradient></defs></svg>
+      </div>
+      <div class="eq o b up" data-t="2600" style="font-size:25px">Q(x̂₁, s₀)<sub>t,b</sub> = s<sub>0,b,(rank<sub>b</sub>(t))</sub><small>in every band, the draft’s sorted values placed in the teacher’s time order</small></div>
+      <p class="txt b up" data-t="3000" style="font-size:19px">Keeps <strong>when</strong> each sound rises and falls (the teacher’s timing and intonation) and takes <strong>which</strong> loudness values from the draft. Unchanged by any steady noise or channel effect copied from the prompt; the method of histogram equalization in noise-robust speech recognition.</p>
+    </div>
+    <div class="stack" style="gap:16px">
+      <div class="panel sg b right" data-t="3600">
+        <div class="ph">Signal 1 · Invariant residual</div>
+        <div class="eq o" style="font-size:24px;white-space:normal">r = ‖x̂₁ − Q‖<sub>M</sub> ⁄ (‖x̂₁‖<sub>M</sub> + ε)</div>
+        <ul>
+          <li><b>Zero</b> when the teacher’s values are only a reordering of the draft’s: timing alone never raises it.</li>
+          <li>Equals a per-band <b>Wasserstein distance</b> between the two sets of values.</li>
+          <li><b>Rises</b> when the teacher copies steady background noise from the prompt.</li>
+        </ul>
+      </div>
+      <div class="panel sg b right" data-t="4600">
+        <div class="ph">Signal 2 · Prompt SNR, fixed gate θ</div>
+        <div class="eq" style="font-size:22px;white-space:normal"><span style="font-family:var(--font-primary);font-style:italic">Ŝ</span> = clip<sub>[0,50]</sub>(10 log<sub>10</sub> Ē<sub>top</sub> ⁄ Ē<sub>bottom</sub>)</div>
+        <p>Loudest half of the 25 ms frames against the quietest tenth. A cheap first check for <b>clearly noisy</b> prompts; the gate is fixed, not calibrated. Neither signal runs a network.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="cite b fade" data-t="2600"><span class="k">Sources</span><span>Hall (1974) · Dharanipragada &amp; Padmanabhan (2000) · de la Torre et al. (2005) · Hilger &amp; Ney (2006) · Peyré &amp; Cuturi (2019) · Boll (1979) · Proposal Defs. 3.2–3.4, Props. 3.3–3.5</span></footer>
+</section>
+
+<script type="text/slide-script">
+This slide defines the corrected payload and the two signals. On the left is the quantile projection, worked out for one frequency band over four frames, the same example as in Appendix A. The teacher's values, in blue, give the order in time: frame four is the quietest, then frame one, then frame three, and frame two is the loudest. The student's draft, in grey, gives the values. The projection, in orange, places the draft's sorted values in the teacher's order: the smallest draft value goes to the teacher's quietest frame, and so on. So the projection keeps when each sound rises and falls, which carries the teacher's timing and intonation, and takes which loudness values from the draft, which does not copy the prompt's recording conditions in the same way. We prove that the projection is unchanged by any steady noise or channel effect of this kind. The operation itself is histogram equalization, used for decades against noise in speech recognition; what is new is using it as the payload a teacher hands to a student. On the right are the two signals. The invariant residual measures how far the teacher's estimate is from its projection, relative to its size. It is zero when the teacher's values are only a reordering of the draft's, so timing differences alone never raise it; it equals a per-band Wasserstein distance between the two sets of values; and it rises when the teacher copies steady background noise. The prompt SNR compares the loudest half of the prompt's frames with the quietest tenth; it is a cheap first check for clearly noisy prompts, with a fixed gate. Neither signal runs a network.
+</script>
+
+<style>
+  .pl { display: grid; grid-template-columns: 1.08fr .92fr; gap: 40px; margin-top: 20px }
+  .qp { width: 100%; height: 250px; font-family: var(--font-primary) }
+  .qp .gl { font-size: 18px; font-weight: 700; fill: #0F172A }
+  .qp .gs { font-size: 14px; fill: #64748B }
+  .qp .gv { font-size: 15px; font-weight: 600; fill: #0F172A }
+  .qp .gf { font-size: 13px; fill: #64748B }
+  .qp .gr { font-family: var(--mono); font-size: 12px; font-weight: 600; fill: #C2410C }
+  .sg { padding: 18px 22px }
+  .sg .eq { margin-bottom: 10px; padding: 10px 18px }
+  .sg ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px }
+  .sg li, .sg p { font-size: 18px; line-height: 1.4; color: var(--muted) }
+  .sg b { color: var(--fg) }
+</style>

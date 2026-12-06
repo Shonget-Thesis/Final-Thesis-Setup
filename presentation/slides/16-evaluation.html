@@ -1,0 +1,87 @@
+<!-- 16 EVALUATION -->
+<section class="scene" data-ch="3" data-sec="3.8" data-dur="85" data-title="Evaluation and Robustness">
+  <p class="eyebrow b fade" data-t="100">Sections 3.4 &amp; 3.8 · Evaluation and Robustness</p>
+  <h2 class="b up" data-t="250">How Every Path Will Be Evaluated</h2>
+  <div class="ev3">
+    <div class="panel b up" data-t="600">
+      <div class="ph">Compared systems · passes</div>
+      <div class="sys"><span class="g">Established</span>
+        <div><b>DMOSpeech 2, released</b><i>21</i></div>
+        <div><b>F5-TTS teacher alone</b><i>64</i></div>
+        <div><b>DMOSpeech 2 student alone</b><i>4</i></div>
+        <span class="g o">Proposed</span>
+        <div class="us"><b>Payload router, each path k, λ̂<sub>k</sub></b><i>C(k)</i></div>
+        <span class="g">Ablations, each path</span>
+        <div><b>Always project</b><i>C(k)</i></div>
+        <div><b>Never project</b><i>C(k)−1</i></div>
+        <div><b>SNR-only router</b><i>≤ C(k)</i></div>
+        <div><b>Student from its draft</b><i>3</i></div>
+        <div class="lim"><b>Hindsight router (limit)</b><i>—</i></div>
+      </div>
+    </div>
+    <div class="stack" style="gap:16px">
+      <div class="panel b up" data-t="1300">
+        <div class="ph">Measures</div>
+        <div class="tags">
+          <span class="tag">WER</span><span class="tag">SIM</span><span class="tag">UTMOS</span><span class="tag o">Prosodic variety CV<sub>f0</sub></span><span class="tag">Failure rate</span><span class="tag o">Excess-failure rate</span><span class="tag">Routing rate</span><span class="tag b">Forward passes, saving</span><span class="tag b">Runtime, RTF on T4</span>
+        </div>
+      </div>
+      <div class="panel b up" data-t="1900">
+        <div class="ph">Prompt conditions · all 8 for every speaker</div>
+        <div class="tags">
+          <span class="tag">Clean</span><span class="tag">White 15 dB</span><span class="tag">White 25 dB</span><span class="tag">Pink 25 dB</span><span class="tag">High-pass 25 dB</span><span class="tag">Reverberation</span><span class="tag">Telephone</span><span class="tag">Babble 15 dB</span>
+        </div>
+        <p class="sm">Three moderate 25 dB noises that a loudness check can mistake for clean, as the panel requested.</p>
+      </div>
+    </div>
+    <div class="stack" style="gap:16px">
+      <div class="panel b up" data-t="2600">
+        <div class="ph">Statistics · paired, by speaker</div>
+        <ul class="ul">
+          <li>Wilcoxon signed-rank with <b>Holm</b> correction</li>
+          <li><b>Pre-specified</b>: router’s CV<sub>f0</sub> vs. student from its draft, the test of the teacher’s value</li>
+          <li>Exact <b>McNemar</b> on failures</li>
+          <li><b>TOST</b> equivalence, margins fixed before testing</li>
+          <li>Speaker-level bootstrap; Clopper–Pearson intervals</li>
+        </ul>
+      </div>
+      <div class="panel b up" data-t="3300">
+        <div class="ph">Robustness</div>
+        <ul class="ul">
+          <li>Per condition; calibrate on clean, test on damaged</li>
+          <li>Smaller calibration sizes; a larger α</li>
+          <li>Guarantee: test split + repeated re-splits</li>
+          <li>Transfer to <b>LibriSpeech-PC</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="evout b fade" data-t="4000"><span>Chapter 4</span>A comparison matrix of every system on every measure, overall, per condition and on LibriSpeech-PC, naming the <b>least costly path within the limit</b>.</p>
+  <footer class="cite b fade" data-t="2600"><span class="k">Sources</span><span>Radford et al. (2023) · Chen et al. (2022), <em>WavLM</em> · Saeki et al. (2022), <em>UTMOS</em> · Wilcoxon (1945) · Holm (1979) · McNemar (1947) · Schuirmann (1987) · Tables 3.5, 3.7, 3.9</span></footer>
+</section>
+
+<script type="text/slide-script">
+This is how every path will be evaluated. On the left are the compared systems, with their forward passes. The established systems are the released DMOSpeech 2, the baseline the router must not fall below, at 21 passes, and the teacher alone and the student alone, the expensive and cheap ends of the range. The proposed system is the router on each candidate path with its calibrated threshold. The ablations, run on every path, remove one part at a time: always and never projecting, the SNR-only router, and the student restarted from its own draft, which shows what the teacher adds at all. The hindsight router is reported only as a limit. In the middle are the measures: word error rate, speaker similarity, UTMOS, prosodic variety, failure and excess-failure rates, the routing rate, forward passes and saving, and runtime on the T4; and the eight prompt conditions, including three moderate 25-decibel noises, as the panel requested. On the right: all comparisons are paired by speaker, with Wilcoxon tests and the Holm correction; one test is fixed in advance, the router's pitch variety against the student restarted from its draft, because the teacher's passes are justified only by that variety; failures are compared with exact McNemar tests; equal quality needs an equivalence test with margins set beforehand; and intervals come from a speaker-level bootstrap and Clopper-Pearson. For robustness we report every condition, calibrate on clean prompts and test on damaged ones, repeat calibration with fewer speakers and a larger tolerance, check the guarantee on the test split and on repeated re-splits, and test transfer to LibriSpeech-PC. Chapter Four will report all of this as a comparison matrix and name the least costly path that stays within the limit.
+</script>
+
+<style>
+  .ev3 { display: grid; grid-template-columns: .95fr 1.05fr 1fr; gap: 22px; margin-top: 18px }
+  .ev3 .panel { padding: 16px 20px }
+  .sys { display: flex; flex-direction: column; gap: 5px }
+  .sys .g { font-family: var(--mono); font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-top: 6px }
+  .sys .g.o { color: var(--orange) }
+  .sys div { display: flex; justify-content: space-between; gap: 10px; font-size: 17px; color: var(--fg); border-bottom: 1px solid var(--line); padding: 3px 0 }
+  .sys div b { font-weight: 500 }
+  .sys div i { font-style: normal; font-family: var(--mono); font-weight: 700; color: var(--muted) }
+  .sys div.us b, .sys div.us i { color: var(--orange-dark); font-weight: 700 }
+  .sys div.lim b, .sys div.lim i { color: var(--dim) }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px }
+  .tags .tag { font-size: 13px; padding: 6px 11px; letter-spacing: .06em }
+  .ev3 .sm { font-size: 15.5px; line-height: 1.4; color: var(--dim); margin-top: 10px }
+  .ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px }
+  .ul li { font-size: 16.5px; line-height: 1.38; color: var(--muted) }
+  .ul b { color: var(--fg) }
+  .evout { margin-top: 16px; font-size: 19px; color: var(--muted); border-left: 4px solid var(--orange); padding: 8px 0 8px 18px; background: linear-gradient(90deg, rgba(234,88,12,.08), transparent 70%) }
+  .evout span { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); margin-right: 14px }
+  .evout b { color: var(--fg) }
+</style>

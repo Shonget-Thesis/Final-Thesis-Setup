@@ -1,0 +1,33 @@
+<!-- 18 APPENDIX A -->
+<section class="scene" data-ch="4" data-sec="App. A" data-dur="90" data-title="Appendix A: Sample Calculation">
+  <p class="eyebrow o b fade" data-t="100">Appendix A · Sample Calculations</p>
+  <h2 class="b up" data-t="250">One Input Through the Method, Step by Step</h2>
+  <p class="anote b fade" data-t="500">Illustrative numbers chosen to be easy to follow · not results of the study · grid points and costs follow exactly from the formulas</p>
+  <div class="ag">
+    <div class="ac b up" data-t="800"><span class="sn">1 · Cost</span><p>Released: 2·9 + 0 + 3 = <b>21</b></p><p>C(2), C(4), C(6) = <b>10, 13, 16</b></p><p class="r">saves 52%, 38%, 24%</p></div>
+    <div class="ac b up" data-t="1200"><span class="sn">2 · Prompt SNR</span><p>Ŝ = 10 log<sub>10</sub>(2.0·10⁻² ⁄ 1.0·10⁻⁴)</p><p>≈ <b>23.0 dB</b> ≥ θ = 20</p><p class="r">gate passed → residual decides</p></div>
+    <div class="ac b up" data-t="1600"><span class="sn">3 · Projection</span><p>x̂₁ = (2, 5, 3, 1)</p><p>s₀ = (0.5, 1.5, 1.0, 2.5)</p><p class="r">Q = <b>(1.0, 2.5, 1.5, 0.5)</b></p></div>
+    <div class="ac b up" data-t="2000"><span class="sn">4 · Residual</span><p>‖x̂₁ − Q‖ = √9.75 ≈ 3.12</p><p>‖x̂₁‖ = √39 ≈ 6.24</p><p class="r">r ≈ <b>0.50</b></p></div>
+    <div class="ac o b up" data-t="2400"><span class="sn">5 · Route</span><p>r = 0.50 &gt; <span class="hat">λ</span>₄ = 0.25</p><p>→ hand over <b>Q</b></p><p class="r">student: 2 steps · cost 13 either way</p></div>
+    <div class="ac b up" data-t="2800"><span class="sn">6 · Failure</span><p>c = 12.5%, s<sub>min</sub> = 0.78, u<sub>min</sub> = 2.90</p><p>4 inputs: 3 fail, 1 also fails for the released system</p><p class="r">excess failures <b>2 of 4</b></p></div>
+    <div class="ac o b up" data-t="3200"><span class="sn">7 · Calibrate path 4</span><p>n = 200, α = 0.05, δ/3 = 0.033</p><p>λ ≤ 0.25: m ≤ 4, p ≤ 0.026 accept</p><p class="r">λ = 0.30: p = 0.062 stop → <b><span class="hat">λ</span>₄ = 0.25</b></p></div>
+    <div class="ac b up" data-t="3600"><span class="sn">8 · Calibration size</span><p>n ≥ ln(0.10/3) ⁄ ln(0.95) ≈ 66.3</p><p>→ <b>67</b> speakers for 3 paths</p><p class="r">45 for a single path</p></div>
+  </div>
+  <footer class="cite b fade" data-t="2600"><span class="k">From</span><span>Proposal Appendix A, Steps 1–8 and Tables A.1–A.3 · formulas of Chapter 3 (Eqs. 3-5, 3-16, 3-17, 3-19, 3-20, 3-22, 3-24)</span></footer>
+</section>
+
+<script type="text/slide-script">
+Appendix A follows one input through the method, with numbers chosen to be easy to follow; they are not results. Step one, cost: the released system costs twenty-one passes; the paths cost ten, thirteen and sixteen, saving fifty-two, thirty-eight and twenty-four percent. Step two, the prompt SNR comes out at about twenty-three decibels, above the twenty-decibel gate, so the residual decides. Step three, the projection: in one band over four frames, the teacher's values two, five, three, one and the draft's values give the projection one, two and a half, one and a half, a half: the teacher's order with the draft's values. Step four, the residual is about zero point five. Step five, with the four-step path's threshold at zero point two five, the residual is too large, so the student receives the projection and finishes in two steps; the cost is thirteen either way. Step six, the failure rule applied to four inputs gives two excess failures, because the third input fails for the released system too. Step seven, calibration of the four-step path on two hundred inputs: thresholds up to zero point two five are accepted, zero point three is not, so lambda-hat-four is zero point two five. Step eight, with alpha five percent and delta ten percent, at least sixty-seven calibration speakers are needed for three paths, forty-five for one.
+</script>
+
+<style>
+  .anote { font-family: var(--mono); font-size: 14.5px; color: var(--dim); margin-top: 10px; letter-spacing: .02em }
+  .ag { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 24px }
+  .ac { border: 1px solid var(--line-2); background: #fff; border-radius: 8px; padding: 16px 18px; box-shadow: 0 4px 14px rgba(15,23,42,.04); display: flex; flex-direction: column; gap: 6px; min-height: 250px }
+  .ac.o { border: 1.5px solid var(--orange); background: linear-gradient(135deg, rgba(251,146,60,.08), rgba(255,255,255,1) 60%) }
+  .ac .sn { font-family: var(--mono); font-size: 13.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px }
+  .ac.o .sn { color: var(--orange) }
+  .ac p { font-size: 19.5px; line-height: 1.4; color: var(--muted) }
+  .ac p b { color: var(--fg) }
+  .ac p.r { margin-top: auto; border-top: 1px solid var(--line); padding-top: 8px; font-weight: 500; color: var(--fg) }
+</style>

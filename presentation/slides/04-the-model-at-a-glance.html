@@ -4,7 +4,7 @@
           <h2 class="b up" data-t="250">Teacher-Guided TTS, and Where We Work</h2>
           <div class="mdl b fade" data-t="500">
             <svg viewBox="0 0 1400 520" role="img"
-              aria-label="Outline of teacher-guided text-to-speech: a teacher and a distilled student are trained by others, then at inference the teacher runs the first steps and the student the rest. The handover point between them is where this study works.">
+              aria-label="Outline of teacher-guided text-to-speech: a teacher and a distilled student are trained by others, then at inference the teacher runs the first steps and the student the rest. What the teacher hands over at that point is where this study works.">
               <defs>
                 <linearGradient id="mdT" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0" stop-color="#0284C7" />
@@ -109,14 +109,14 @@
                 <g class="ovt"><g class="b up" data-t="13200">
                   <rect x="500" y="36" width="400" height="100" rx="10" fill="#fff" fill-opacity=".96" stroke="#94A3B8" stroke-width="1.5" />
                   <text x="520" y="64" font-size="13" font-weight="700" fill="#64748B" letter-spacing="2">TODAY · DMOSPEECH 2</text>
-                  <text x="520" y="94" font-size="21" font-weight="600" fill="#0F172A">One fixed switch, t = 0.25,</text>
-                  <text x="520" y="120" font-size="21" font-weight="600" fill="#0F172A">for every utterance</text>
+                  <text x="520" y="94" font-size="21" font-weight="600" fill="#0F172A">Fixed handover, fixed payload:</text>
+                  <text x="520" y="120" font-size="21" font-weight="600" fill="#0F172A">the teacher's own estimate</text>
                 </g></g>
                 <g class="ovb"><g class="b up" data-t="14400">
                   <rect x="470" y="410" width="460" height="100" rx="10" fill="#fff" fill-opacity=".97" stroke="#EA580C" stroke-width="2.5" />
                   <text x="490" y="438" font-size="13" font-weight="800" fill="#EA580C" letter-spacing="2">THIS STUDY</text>
-                  <text x="490" y="470" font-size="21" font-weight="700" fill="#0F172A">Pick the switch per utterance,</text>
-                  <text x="490" y="496" font-size="21" font-weight="700" fill="#0F172A">bounded by a calibrated guarantee</text>
+                  <text x="490" y="470" font-size="21" font-weight="700" fill="#0F172A">Shorter teacher path; choose the</text>
+                  <text x="490" y="496" font-size="21" font-weight="700" fill="#0F172A">payload per utterance, calibrated</text>
                 </g></g>
               </g>
             </svg>
@@ -127,7 +127,7 @@
         </section>
 
 <script type="text/slide-script">
-This diagram shows the whole system and where we work. On the left is training, done once and by others: the F5-TTS teacher, and a student distilled from it. We do not retrain or change either model. On the right, in the orange box, is inference, which runs for every utterance. Text and a voice prompt go in, the teacher takes its steps, then hands over at the orange diamond, the student finishes, and speech comes out. Notice the counts above the boxes: 18 teacher passes and 3 student passes. Now the view zooms into inference, and then into the handover itself. The top card is how it works today: one fixed switch, at time 0.25, for every utterance. The bottom card is our study: we pick the switch per utterance, and we bound the risk with a calibrated guarantee. That single decision is our entire focus; everything else stays exactly as released.
+This diagram shows the whole system and where we work. On the left is training, done once and by others: the F5-TTS teacher, and a student distilled from it. We do not retrain or change either model. On the right, in the orange box, is inference, which runs for every utterance. Text and a voice prompt go in, the teacher takes its steps, then hands over at the orange diamond, the student finishes, and speech comes out. Notice the counts above the boxes: 18 teacher passes and 3 student passes. Now the view zooms into inference, and then into the handover itself. The top card is how it works today: the handover is fixed, and the teacher always hands the student the same thing, its own estimate of the final speech. The bottom card is our study: the teacher takes a shorter path, and for each utterance we choose what it hands over, with a calibrated limit on the risk. That handover decision is our entire focus; every network stays exactly as released.
 </script>
 
 <style>

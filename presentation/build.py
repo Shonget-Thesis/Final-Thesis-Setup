@@ -10,6 +10,7 @@ Usage:
 
 import argparse
 import http.server
+import os
 import re
 import socketserver
 import sys
@@ -330,6 +331,10 @@ def export_pdf(output_path: Path = None, port: int = 8765) -> bool:
         Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"),
         Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
         Path(r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"),
+        Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+        Path("/usr/bin/google-chrome"),
+        Path("/usr/bin/chromium"),
+        Path("/usr/bin/chromium-browser"),
     ]
     browser_exe = next((str(p) for p in candidates if p.exists()), None)
     if not browser_exe:
@@ -369,6 +374,8 @@ def export_pdf(output_path: Path = None, port: int = 8765) -> bool:
             "--no-first-run",
             "about:blank",
         ]
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            cmd.insert(1, "--no-sandbox")  # Chrome refuses to run as root without it (Linux containers)
         proc = subprocess.Popen(cmd)
 
         page_ws_url = None

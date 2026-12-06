@@ -1,0 +1,178 @@
+<!-- 9 ADAPTIVE COMPUTATION -->
+        <section class="scene" data-ch="2" data-sec="2.5" data-dur="55" data-title="Input-Adaptive Computation">
+          <p class="eyebrow b fade" data-t="100">Section 2.5 · Input-Adaptive Computation</p>
+          <h2 class="b up" data-t="250">Input-Adaptive Computation</h2>
+          <table class="tbl cmp">
+            <thead class="b fade" data-t="600">
+              <tr>
+                <th>Method</th>
+                <th>What is adapted</th>
+                <th>Decision signal</th>
+                <th>Rule</th>
+                <th>Guarantee</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="b left" data-t="1000">
+                <td>ACT<small>Graves, 2016</small></td>
+                <td>Internal steps per input</td>
+                <td>Learned halting unit</td>
+                <td>Learned</td>
+                <td class="none">None</td>
+              </tr>
+              <tr class="b left" data-t="1280">
+                <td>FastFlow<small>Bajpai et al., 2026</small></td>
+                <td>Steps skipped along the trajectory</td>
+                <td>Bandit reward on speed and accuracy</td>
+                <td>Learned during use</td>
+                <td class="none">Error bound only</td>
+              </tr>
+              <tr class="b left" data-t="1840">
+                <td>T-Stitch<small>Pan et al., 2025</small></td>
+                <td>Which model runs each step</td>
+                <td>None</td>
+                <td>Preset switching point</td>
+                <td class="none">None</td>
+              </tr>
+              <tr class="b left" data-t="2120">
+                <td>SRDiffusion<small>Cheng et al., 2025</small></td>
+                <td>Large-to-small switching step per prompt</td>
+                <td>Change in the denoised sample</td>
+                <td>Hand-set threshold</td>
+                <td class="none">None</td>
+              </tr>
+              <tr class="b left" data-t="2400">
+                <td>TRACK<small>Munir et al., 2026</small></td>
+                <td>Which steps use the small model</td>
+                <td>Large–small disagreement, averaged</td>
+                <td>Fixed schedule for all inputs</td>
+                <td class="none">None</td>
+              </tr>
+              <tr class="b left" data-t="2680">
+                <td>Adaptive collaboration<small>Starodubcev et al., 2024</small></td>
+                <td>Whether the teacher refines</td>
+                <td>Quality estimator on a full student sample</td>
+                <td>Tuned threshold</td>
+                <td class="none">None</td>
+              </tr>
+              <tr class="b left" data-t="2960">
+                <td>CALM<small>Schuster et al., 2022</small></td>
+                <td>Exit layer per token</td>
+                <td>Confidence or saturation</td>
+                <td>Calibrated threshold</td>
+                <td class="rc">Risk control (LTT)</td>
+              </tr>
+              <tr class="b left" data-t="3520">
+                <td>Adaptive ASR correction<small>Damri &amp; Laufer-Goldshtein, 2026</small></td>
+                <td>Hypotheses per input</td>
+                <td>ASR confidence scores</td>
+                <td>Calibrated threshold</td>
+                <td class="rc">Risk control (LTT)</td>
+              </tr>
+              <tr class="us b left" data-t="4100">
+                <td>This study</td>
+                <td>Payload handed from teacher to student, per utterance</td>
+                <td>Prompt SNR + teacher–student invariant residual</td>
+                <td>Calibrated threshold</td>
+                <td class="rc">Risk control (LTT) vs. released system</td>
+              </tr>
+            </tbody>
+          </table>
+          <footer class="cite b fade" data-t="2200"><span class="k">Sources</span><span>Graves (2016) · Bajpai et al. (2026) · Pan et al. (2025) · Cheng et al. (2025) · Munir et al. (2026) · Starodubcev et al. (2024) · Schuster et al. (2022) · Damri &amp; Laufer-Goldshtein (2026) · Table 2.1 (selected)</span></footer>
+        </section>
+
+<script type="text/slide-script">
+Chapter Two places our work among input-adaptive methods, ones whose processing depends on the input. Read the table by its last column, the guarantee. ACT adapts internal steps; FastFlow adapts flow-matching sampling per input, with at most a bound on numerical error. T-Stitch, SRDiffusion and TRACK move between a large and a small model during sampling, but with a preset point, a hand-set threshold or one fixed schedule; TRACK uses the same kind of signal as ours, disagreement between the two models, but averages it offline. Adaptive collaboration lets a teacher refine a student sample with a tuned threshold. None of these bounds how often quality is lost. Two rows do carry risk control with Learn-Then-Test: CALM for early exit in language models, thought calibration for when a model can stop reasoning, and adaptive ASR correction in speech recognition, but none is about synthesis or a teacher-student handover. The highlighted row is our study: we adapt the payload the teacher hands to the student, decide from the prompt SNR and the invariant residual, use a calibrated threshold, and bound the risk against the released system's own failure rate.
+</script>
+
+<style>
+    .tbl.cmp { margin-top: 14px; font-size: 16.5px }
+    .tbl.cmp td { padding: 7px 14px; line-height: 1.25 }
+    .tbl.cmp td small { display: inline; margin: 0 0 0 6px; font-size: 12.5px }
+    /* S9 table */
+    .tbl {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 36px;
+      font-size: 21.5px
+    }
+
+    .tbl th {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--dim);
+      text-align: left;
+      padding: 0 18px 16px;
+      border-bottom: 2px solid var(--line-2)
+    }
+
+    .tbl td {
+      padding: 22px 18px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      vertical-align: top;
+      line-height: 1.4
+    }
+
+    .tbl td:first-child {
+      background: var(--dark-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    .tbl td small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 14.5px;
+      color: var(--dim);
+      -webkit-text-fill-color: var(--dim);
+      font-weight: 400;
+      margin-top: 4px
+    }
+
+    .tbl tr.b {
+      transition: opacity .6s ease, transform .7s ease
+    }
+
+    .tbl .none {
+      color: var(--dim);
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 16px;
+      letter-spacing: .1em;
+      text-transform: uppercase
+    }
+
+    .tbl .rc {
+      color: var(--blue);
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: .1em;
+      text-transform: uppercase
+    }
+
+    .tbl tr.us td {
+      background: var(--orange-soft);
+      color: var(--fg);
+      border-bottom: 2px solid var(--orange);
+      padding: 24px 18px;
+    }
+
+    .tbl tr.us td:first-child {
+      background: none;
+      -webkit-text-fill-color: var(--orange-dark);
+      color: var(--orange-dark);
+      font-weight: 800;
+    }
+
+    .tbl tr.us .rc {
+      color: var(--orange-dark);
+      font-weight: 700;
+    }
+</style>

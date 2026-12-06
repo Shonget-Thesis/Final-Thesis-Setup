@@ -1,0 +1,99 @@
+<!-- 08 SCOPE -->
+        <section class="scene" data-ch="1" data-sec="1.5–1.6" data-dur="70" data-title="Significance, Scope & Limitations">
+          <p class="eyebrow b fade" data-t="100">Sections 1.5–1.6 · Significance, Scope &amp; Limitations</p>
+          <h2 class="b up" data-t="250">Scope, Limitations, &amp; Beneficiaries</h2>
+          <div class="two" style="margin-top:24px;gap:52px;grid-template-columns:1.05fr .95fr">
+            <div class="scope">
+              <div class="sc b left" data-t="700"><span class="m y">IN</span><span><strong>Adaptive in what is handed over</strong>, not in how much computation: on one teacher path, every input costs the same.</span></div>
+              <div class="sc b left" data-t="1000"><span class="m y">IN</span><span>DMOSpeech 2 and its F5-TTS teacher; <strong>all weights unchanged</strong>; duration prediction as published.</span></div>
+              <div class="sc b left" data-t="1300"><span class="m y">IN</span><span>English prompts from <strong>Seed-TTS test-en</strong>, split by speaker, clean and with seven kinds of damage; <strong>LibriSpeech-PC</strong> for testing only.</span></div>
+              <div class="sc b left" data-t="1600"><span class="m y">IN</span><span>Automatic measures (WER, SIM, UTMOS), pitch variety, and runtime on an <strong>NVIDIA Tesla T4</strong> via Google Colab.</span></div>
+              <div class="sc b left" data-t="1900"><span class="m n">OUT</span><span>A guarantee for every utterance or every condition: it holds <strong>on average</strong> over inputs like the calibration mix.</span></div>
+              <div class="sc b left" data-t="2200"><span class="m n">OUT</span><span>Other TTS systems and languages; comparison with step-pruning methods.</span></div>
+              <div class="sc b left" data-t="2500"><span class="m n">OUT</span><span>Clinical, user or on-device outcomes; listening tests beyond a small team check.</span></div>
+            </div>
+            <div class="stack" style="gap:14px">
+              <p class="mono b fade" data-t="2800" style="font-size:15px;font-weight:600;letter-spacing:.14em;color:var(--dim)">WHO BENEFITS</p>
+              <div class="who">
+                <div class="panel b up" data-t="3000"><h3>TTS researchers</h3><p>How degraded prompts affect teacher-guided generation, and how much teacher work is needed.</p></div>
+                <div class="panel b up" data-t="3200"><h3>TTS developers</h3><p>A fixed, lower cost per utterance, without retraining, with excess failures controlled.</p></div>
+                <div class="panel b up" data-t="3400"><h3>Reliable-ML researchers</h3><p>Learn-Then-Test calibrating a decision inside a generative model.</p></div>
+                <div class="panel b up" data-t="3600"><h3>Assistive &amp; AAC developers</h3><p>Efficient TTS components where speaker recordings may not be clean.</p></div>
+                <div class="panel b up" data-t="3800"><h3>Autistic learners</h3><p>Indirectly, by examining the technical performance of speech synthesis.</p></div>
+                <div class="panel b up" data-t="4000"><h3>Future researchers</h3><p>The method, calibrated thresholds, path comparison and their conditions.</p></div>
+              </div>
+            </div>
+          </div>
+          <footer class="cite b fade" data-t="3000"><span class="k">Sources</span><span>Li et al. (2026), <em>DMOSpeech 2</em> · Anastassiou et al. (2024), <em>Seed-TTS</em> · Meister et al. (2023), <em>LibriSpeech-PC</em>· Muharib et al. (2024) · Therrien et al. (2025)</span></footer>
+        </section>
+
+<script type="text/slide-script">
+On the left is what is in and out of scope. In scope: the method adapts what is handed over, not how much computation an input receives, so on one teacher path every input costs the same, and the paths are compared in the evaluation. We study DMOSpeech 2 and its F5-TTS teacher with every weight unchanged. We use English prompts from the Seed-TTS test set, divided by speaker, clean and with seven kinds of damage, and LibriSpeech-PC only for testing. Quality is measured automatically, with word error rate, speaker similarity and UTMOS, plus pitch variety, and running time on a Tesla T4. Out of scope, in orange: the guarantee holds on average over inputs like the calibration mix, not for every utterance or every condition; other systems, other languages and step-pruning methods; and clinical, user or on-device outcomes, and listening tests beyond a small check by the team. On the right are the beneficiaries: TTS researchers and developers, researchers in reliable machine learning, assistive and AAC developers, autistic learners indirectly, and future researchers, who get the calibrated thresholds and the conditions under which they hold.
+</script>
+
+<style>
+/* S6 */
+    .scope {
+      display: flex;
+      flex-direction: column;
+      gap: 13px
+    }
+
+    .sc {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 16px;
+      align-items: baseline;
+      font-size: 20px;
+      line-height: 1.42;
+      color: var(--muted)
+    }
+
+    .sc .m {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 700
+    }
+
+    .sc .m.y {
+      color: var(--blue)
+    }
+
+    .sc .m.n {
+      color: var(--orange)
+    }
+
+    .sc strong {
+      background: var(--dark-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      font-weight: 700;
+      display: inline;
+    }
+
+    .who {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px
+    }
+
+    .who .panel {
+      padding: 16px 20px;
+      border-radius: 8px;
+    }
+
+    .who .panel h3 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 6px
+    }
+
+    .who .panel p {
+      font-size: 17px;
+      line-height: 1.4;
+      color: var(--muted)
+    }
+</style>

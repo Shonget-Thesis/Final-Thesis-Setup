@@ -1,0 +1,47 @@
+<!-- 19 APPENDIX B.1–B.2 -->
+<section class="scene" data-ch="4" data-sec="App. B.1–B.2" data-dur="80" data-title="Appendix B: Why the Earlier Method Was Replaced">
+  <p class="eyebrow o b fade" data-t="100">Appendix B.1–B.2 · Preliminary Experiments (Tesla T4)</p>
+  <h2 class="b up" data-t="250">Why the Concept-Defense Method Was Replaced</h2>
+  <div class="bp">
+    <div class="stack" style="gap:14px">
+      <p class="mono b fade" data-t="600" style="font-size:15px;font-weight:600;letter-spacing:.12em;color:var(--dim)">B.1 · A FIXED EARLY HANDOVER FAILS ON NOISY PROMPTS</p>
+      <table class="tbl bt b fade" data-t="800">
+        <thead><tr><th>Switching time</th><th>Passes</th><th>Clean (500)</th><th>Noisy (500)</th><th>All (1,000)</th></tr></thead>
+        <tbody>
+          <tr><td>s = 0.07 · step 4</td><td>13</td><td>12 (2.4%)</td><td class="hot">322 (64.4%)</td><td>334 (33.4%)</td></tr>
+          <tr><td>s = 0.10 · step 5</td><td>15</td><td>9 (1.8%)</td><td class="hot">269 (53.8%)</td><td>278 (27.8%)</td></tr>
+          <tr><td>s = 0.15 · step 6</td><td>17</td><td>5 (1.0%)</td><td class="hot">247 (49.4%)</td><td>252 (25.2%)</td></tr>
+          <tr class="ref"><td>s = 0.25 · reference</td><td>21</td><td>0</td><td>0</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <p class="txt b up" data-t="1400" style="font-size:18.5px">Added failures against the released switching time · 500 speakers, each with a clean and a 15 dB noisy prompt. Earlier handovers saved passes but failed on about <strong>half or more of the noisy prompts</strong>.</p>
+    </div>
+    <div class="stack" style="gap:12px">
+      <p class="mono b fade" data-t="1900" style="font-size:15px;font-weight:600;letter-spacing:.12em;color:var(--dim)">B.2 · ADAPTING THE HANDOVER TIME COULD NOT BE CERTIFIED</p>
+      <div class="bf b right" data-t="2200"><span>1</span><div><h3>No certified saving</h3><p>Calibrated with Learn-Then-Test over six conditions, no threshold was accepted: every input kept all <b>21 passes</b>.</p></div></div>
+      <div class="bf b right" data-t="2800"><span>2</span><div><h3>Noise made the teacher look settled</h3><p>The stabilization score’s median fell from <b>0.61</b> (clean) to <b>0.17</b> (15 dB), so noisy prompts were handed over first.</p></div></div>
+      <div class="bf b right" data-t="3400"><span>3</span><div><h3>The SNR gate missed moderate damage</h3><p>18–22 dB prompts often passed the 20 dB gate: <b>86 of 360</b> added failures (23.9%); telephone prompts read as about 44 dB.</p></div></div>
+      <p class="bconc b up" data-t="4100">The problem was not <b>when</b> the teacher hands over, but <b>what</b> it hands over.</p>
+    </div>
+  </div>
+  <footer class="cite b fade" data-t="2600"><span class="k">From</span><span>Proposal Appendix B.1–B.2 and Table B.1 · development evidence, not evidence for the final method</span></footer>
+</section>
+
+<script type="text/slide-script">
+Appendix B reports the experiments that led to the payload router, all on Tesla T4 GPUs; they are development evidence, not evidence for the final method. On the left, B.1: the concept-defense method aimed to move the handover earlier. With 500 speakers, each with a clean and a 15-decibel noisy prompt, every earlier switching time saved passes, but failed on about half or more of the noisy prompts, while clean prompts rarely failed. On the right, B.2: we then tried to choose the handover time for each input, from the prompt SNR and an endpoint-stabilization score, and three results ended that approach. First, calibrated with Learn-Then-Test over six prompt conditions, no threshold was accepted, so it saved nothing: every input kept all 21 passes. Second, noise made the teacher look settled: the stabilization score dropped from a median of 0.61 on clean prompts to 0.17 on noisy ones, so the rule handed noisy prompts over first, the opposite of what was needed. Third, the SNR gate missed moderate damage: prompts at 18 to 22 decibels often passed the gate, causing 86 added failures in 360 inputs, and telephone prompts were read as about 44 decibels. Together these showed that the problem was not when the teacher hands over, but what it hands over.
+</script>
+
+<style>
+  .bp { display: grid; grid-template-columns: 1.05fr .95fr; gap: 44px; margin-top: 20px }
+  .tbl.bt { font-size: 17px; margin-top: 4px }
+  .tbl.bt td { padding: 11px 12px }
+  .tbl.bt td.hot { color: var(--orange-dark); font-weight: 700 }
+  .tbl.bt tr.ref td { color: var(--dim) }
+  .bf { display: grid; grid-template-columns: 34px 1fr; gap: 14px; border: 1px solid var(--line-2); background: #fff; border-radius: 8px; padding: 12px 16px; box-shadow: 0 4px 14px rgba(15,23,42,.04) }
+  .bf > span { width: 30px; height: 30px; border-radius: 50%; background: var(--dark-grad); color: #fff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; margin-top: 2px }
+  .bf h3 { font-size: 19px; margin-bottom: 4px }
+  .bf p { font-size: 17px; line-height: 1.4; color: var(--muted) }
+  .bf b { color: var(--fg) }
+  .bconc { font-size: 22px; line-height: 1.4; color: var(--muted); border-left: 4px solid var(--orange); padding: 8px 0 8px 18px; background: linear-gradient(90deg, rgba(234,88,12,.08), transparent 70%) }
+  .bconc b { color: var(--orange-dark) }
+</style>

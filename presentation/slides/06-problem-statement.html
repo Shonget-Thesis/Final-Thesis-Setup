@@ -1,0 +1,66 @@
+<!-- 05 PROBLEM STATEMENT -->
+<section class="scene" data-ch="1" data-sec="1.3" data-dur="85" data-title="Problem Statement">
+  <p class="eyebrow b fade" data-t="100">Section 1.3 · Problem Statement</p>
+  <h2 class="b up" data-t="250">A Shorter Teacher Path Carries the Prompt’s Noise</h2>
+  <div class="ps">
+    <div class="stack" style="gap:18px">
+      <p class="lead b up" data-t="600" style="font-size:22px;max-width:none;line-height:1.4">The teacher accounts for most of the cost, so a <strong>shorter teacher path</strong> is where computation can be saved. But zero-shot models <span class="q">“tend to preserve the environmental characteristics of the audio prompt”</span>, and the teacher hands that estimate to the student.</p>
+      <div class="pe panel b up" data-t="1200">
+        <div class="ph">Earlier fixed handover · inputs that got clearly worse than at the released handover</div>
+        <div class="pe-h"><span></span><span>Clean prompts</span><span>15 dB noisy prompts</span></div>
+        <div class="pe-r b left" data-t="1700"><span class="nm">13 passes<small>s = 0.07</small></span>
+          <div class="bar"><i class="c" style="--w:2.4%"></i><b>2.4%</b></div>
+          <div class="bar"><i class="n" style="--w:64.4%"></i><b>64.4%</b></div></div>
+        <div class="pe-r b left" data-t="2100"><span class="nm">15 passes<small>s = 0.10</small></span>
+          <div class="bar"><i class="c" style="--w:1.8%"></i><b>1.8%</b></div>
+          <div class="bar"><i class="n" style="--w:53.8%"></i><b>53.8%</b></div></div>
+        <div class="pe-r b left" data-t="2500"><span class="nm">17 passes<small>s = 0.15</small></span>
+          <div class="bar"><i class="c" style="--w:1.0%"></i><b>1.0%</b></div>
+          <div class="bar"><i class="n" style="--w:49.4%"></i><b>49.4%</b></div></div>
+        <p class="pe-n b fade" data-t="3000">Development evidence, Appendix B.1 · 500 speakers, each with a clean and a 15 dB prompt · reference: released handover, 21 passes</p>
+      </div>
+      <p class="txt b up" data-t="3500" style="font-size:19px;line-height:1.42">Cleaning the prompt first is not enough, and the known remedies <strong>retrain the model</strong>. A correction that keeps the teacher’s timing exists, but applying it to every input throws away the teacher’s detail on clean prompts.</p>
+    </div>
+    <div class="probs2">
+      <p class="mono b fade" data-t="4000" style="font-size:15px;font-weight:600;letter-spacing:.14em;color:var(--dim)">RESEARCH QUESTIONS</p>
+      <div class="rq b right" data-t="4300"><span class="n">RQ1</span>
+        <p><strong>Characterize.</strong> How do the released system and the two payloads of shortened teacher paths, the teacher’s estimate and its corrected version, perform in quality and cost under clean and degraded prompts?</p></div>
+      <div class="rq b right" data-t="5000"><span class="n">RQ2</span>
+        <p><strong>Decide and bound.</strong> Can the payload be chosen per utterance from signals available during generation, with no weight changes, and can Learn-Then-Test calibrate a threshold for each path that keeps excess failures within a set limit?</p></div>
+      <div class="rq b right" data-t="5700"><span class="n">RQ3</span>
+        <p><strong>Compare.</strong> How do the calibrated paths compare with each other, the released system, other established configurations and simpler versions of the method, and does the guarantee hold across conditions, calibration sizes and a second dataset?</p></div>
+      <p class="pnote b fade" data-t="6400">Speech synthesis may matter for autistic users of communication aids, but a faster method is <strong>not</strong> evidence of better communication; only technical performance is evaluated.</p>
+    </div>
+  </div>
+  <footer class="cite b fade" data-t="2600"><span class="k">Sources</span><span>Li et al. (2026), <em>DMOSpeech 2</em>, AAAI · Lu et al. (2026), p. 1 · Wang et al. (2024) · Ho &amp; Salimans (2022) · Angelopoulos et al. (2025), <em>Learn then test</em> · Proposal Appendix B.1</span></footer>
+</section>
+
+<script type="text/slide-script">
+This slide states the problem. In DMOSpeech 2 the teacher runs a fixed number of steps and always hands the student its own estimate of the final speech. Each guided teacher step costs two forward passes, so the teacher is where computation can be saved: a shorter teacher path. But zero-shot models are known to copy the recording conditions of the voice prompt, and the teacher's estimate is computed with that prompt as a guide. The chart is from our own preliminary runs on the Tesla T4. We handed over earlier, at 13, 15 or 17 passes instead of 21, for 500 speakers, each with a clean and a 15-decibel noisy prompt. On clean prompts, only one to two and a half percent of outputs got clearly worse. On noisy prompts, half to two thirds did. Cleaning the prompt first does not solve this, and the known remedies retrain the model. A correction that keeps the teacher's timing exists, but applying it to every input throws away the teacher's detail on clean prompts. This leads to our three research questions. One: how do the released system and the two payloads of shorter teacher paths, the teacher's estimate and its corrected version, perform in quality and cost on clean and degraded prompts. Two: can the payload be chosen per utterance, from signals available during generation and without changing the weights, and can Learn-Then-Test calibrate a threshold for each path so that excess failures stay within a set limit. Three: how do the calibrated paths compare with each other and with established systems, and does the guarantee hold across conditions, calibration sizes and a second dataset. Finally, speech synthesis may matter for communication aids, but faster synthesis is not evidence of better communication, so we evaluate technical performance only.
+</script>
+
+<style>
+  .ps { display: grid; grid-template-columns: 1.05fr .95fr; gap: 52px; margin-top: 22px; flex: 1; min-height: 0 }
+  .ps .q { font-style: italic; color: var(--fg) }
+  .pe { padding: 20px 24px 16px }
+  .pe .ph { margin-bottom: 10px; font-size: 13px }
+  .pe-h, .pe-r { display: grid; grid-template-columns: 120px 1fr 1fr; gap: 16px; align-items: center }
+  .pe-h span { font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--dim) }
+  .pe-r { margin-top: 9px }
+  .pe-r .nm { font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--fg) }
+  .pe-r .nm small { display: block; font-size: 13px; font-weight: 400; color: var(--dim); letter-spacing: .04em }
+  .pe .bar { position: relative; height: 30px; background: rgba(15, 23, 42, .05); border-radius: 4px; display: flex; align-items: center }
+  .pe .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; transition: width 1.1s cubic-bezier(.6, 0, .2, 1) .2s }
+  .pe-r.on .bar i { width: var(--w) }
+  .pe .bar i.c { background: var(--blue-grad) }
+  .pe .bar i.n { background: var(--orange-grad) }
+  .pe .bar b { position: relative; margin-left: auto; padding-right: 10px; font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--fg) }
+  .pe-n { font-family: var(--mono); font-size: 13px; color: var(--dim); margin-top: 12px; line-height: 1.45 }
+  .probs2 { display: flex; flex-direction: column; gap: 12px }
+  .rq { display: grid; grid-template-columns: 62px 1fr; gap: 14px; border-left: 3px solid var(--blue); padding: 6px 0 6px 18px }
+  .rq .n { font-family: var(--mono); font-weight: 700; font-size: 17px; letter-spacing: .08em; color: var(--blue); padding-top: 3px }
+  .rq p { font-size: 19px; line-height: 1.4; color: var(--muted) }
+  .rq p strong { color: var(--fg); -webkit-text-fill-color: var(--fg) }
+  .pnote { font-size: 16px; line-height: 1.45; color: var(--dim); border-top: 1px solid var(--line-2); padding-top: 12px; margin-top: 2px }
+  .pnote strong { color: var(--fg); -webkit-text-fill-color: var(--fg) }
+</style>
