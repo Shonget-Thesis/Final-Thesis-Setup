@@ -1,0 +1,136 @@
+<!-- 15 NOVELTY AND CONTRIBUTION -->
+        <section class="scene" data-ch="3" data-sec="Summary" data-dur="80" data-title="Contribution and Summary">
+          <p class="eyebrow o b fade" data-t="100">Contribution &amp; Summary</p>
+          <h2 class="b up" data-t="250">What This Study Adds</h2>
+          <p class="nvl b fade" data-t="700">Within the sources reviewed, no method combines all three for flow-matching TTS.</p>
+
+          <div class="nv">
+            <div class="hd b fade" data-t="1000"></div>
+            <div class="hd b fade" data-t="1000">Prior work</div>
+            <div class="hd o b fade" data-t="1000">This study</div>
+
+            <div class="k b up" data-t="1500"><span>01</span>What is handed over</div>
+            <div class="ex b up" data-t="1500"><p>The teacher always hands the student its own estimate, at one fixed time (DMOSpeech 2); large–small methods adapt <b>when</b> to switch, not <b>what</b> is passed.</p></div>
+            <div class="us b up" data-t="2300"><p>A <strong>per-utterance payload</strong>: the teacher’s estimate, or a quantile projection that keeps its timing and removes copied prompt noise, chosen from the prompt SNR and the invariant residual.</p></div>
+
+            <div class="k b up" data-t="3600"><span>02</span>How sure we can be</div>
+            <div class="ex b up" data-t="3600"><p>Adaptive rules use learned or hand-set thresholds with <b>no bound</b> on quality loss; calibrated bounds exist for exit layers, reasoning and ASR, not synthesis.</p></div>
+            <div class="us b up" data-t="4400"><p>A <strong>Learn-Then-Test threshold for each teacher path</strong>: excess failures against the released system ≤ α with confidence ≥ 1 − δ, checked on unseen speakers.</p></div>
+
+            <div class="k b up" data-t="5700"><span>03</span>What it costs</div>
+            <div class="ex b up" data-t="5700"><p>Noise-robust zero-shot TTS retrains the model or adds trained networks; the released system pays 21 passes for every input.</p></div>
+            <div class="us b up" data-t="6500"><p><strong>No training; fewer passes on every input</strong> (C(k) &lt; 21 on each path); the draft is the only added pass, and a path with no accepted threshold falls back to the released system.</p></div>
+          </div>
+
+          <p class="nvn b fade" data-t="7800"><span>Not claimed</span>That a shorter path wins in every condition, a per-utterance guarantee, changes to duration prediction, or end-user benefit.</p>
+
+          <footer class="cite b fade" data-t="2000"><span class="k">From</span><span>Proposal, Section 2.9 and Table 2.3, Section 3.7, Propositions 3.1, 3.3, 3.8 and 3.10</span></footer>
+        </section>
+
+<script type="text/slide-script">
+To close, here is what this study adds, row by row. What is handed over: today the teacher always hands the student its own estimate at one fixed time, and methods that switch between large and small models adapt when to switch, not what is passed. We choose the payload per utterance: the teacher's estimate, or a quantile projection that keeps its timing and removes copied prompt noise, decided from the prompt SNR and the invariant residual. How sure we can be: prior adaptive rules have no bound on quality loss, and calibrated bounds exist for exit layers, reasoning and speech recognition, not synthesis. We calibrate a Learn-Then-Test threshold for each teacher path, so that excess failures against the released system stay at or below alpha with confidence at least one minus delta, checked on unseen speakers. What it costs: noise-robust TTS so far retrains the model, and the released system pays 21 passes for every input. We need no training, every path costs fewer passes on every input, the draft is the only added pass, and a path with no accepted threshold falls back to the released system. The bottom line states what we do not claim: that a shorter path is better in every condition, a guarantee for every single utterance, any change to duration prediction, or any benefit to end users. The following slides are the appendix: a worked sample calculation, and the preliminary experiments behind this design.
+</script>
+
+<style>
+/* S15 novelty */
+    .nvl {
+      font-size: 26px;
+      line-height: 1.4;
+      color: var(--muted);
+      margin-top: 12px
+    }
+
+    .nv {
+      display: grid;
+      grid-template-columns: 230px 1fr 1.25fr;
+      column-gap: 26px;
+      row-gap: 14px;
+      margin-top: 22px;
+      align-items: stretch
+    }
+
+    .nv .hd {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--dim)
+    }
+
+    .nv .hd.o {
+      color: var(--orange)
+    }
+
+    .nv .k {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 24px;
+      line-height: 1.2;
+      color: var(--fg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px
+    }
+
+    .nv .k span {
+      font-family: var(--mono);
+      font-size: 15px;
+      letter-spacing: .16em;
+      color: var(--orange)
+    }
+
+    .nv .ex,
+    .nv .us {
+      border-radius: 8px;
+      padding: 20px 26px;
+      line-height: 1.38;
+      display: flex;
+      align-items: center
+    }
+
+    .nv .ex p,
+    .nv .us p {
+      margin: 0
+    }
+
+    .nv .ex {
+      border: 1px solid var(--line-2);
+      background: #FFFFFF;
+      font-size: 20px;
+      color: var(--muted)
+    }
+
+    .nv .us {
+      border: 2px solid var(--orange);
+      background: linear-gradient(135deg, rgba(251, 146, 60, .15), rgba(234, 88, 12, .05));
+      font-size: 22px;
+      color: var(--fg);
+      box-shadow: 0 6px 22px rgba(234, 88, 12, .14)
+    }
+
+    .nv .us strong {
+      color: var(--orange-dark);
+      font-weight: 800
+    }
+
+    .nvn {
+      margin-top: 24px;
+      font-size: 19px;
+      color: var(--muted);
+      display: flex;
+      align-items: baseline;
+      gap: 18px
+    }
+
+    .nvn span {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--dim);
+      flex: none
+    }
+</style>

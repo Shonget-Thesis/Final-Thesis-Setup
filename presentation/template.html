@@ -437,6 +437,24 @@
       font-weight: 600;
     }
 
+    /* hat accent drawn in CSS (combining U+0302 renders unreliably in fallback fonts) */
+    .hat {
+      position: relative;
+      display: inline-block
+    }
+
+    .hat::after {
+      content: "^";
+      position: absolute;
+      left: 50%;
+      top: -.42em;
+      transform: translateX(-46%);
+      font-size: .72em;
+      font-style: normal;
+      line-height: 1;
+      -webkit-text-fill-color: currentColor
+    }
+
     /* citation footer, LEMMiNO-style */
     .cite {
       position: absolute;

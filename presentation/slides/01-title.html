@@ -30,7 +30,7 @@
 </section>
 
 <script type="text/slide-script">
-Good day. Our proposal is titled "A Risk-Calibrated Adaptive Handover Method for Teacher-Guided Flow-Matching Text-to-Speech Inference." The line under the title is the whole idea in one picture. Speech is generated from noise at time zero to speech at time one. A large teacher model, in blue, does the first part of that journey, and a small, fast student, in grey, finishes it. The orange mark is the handover point. Today that point is fixed. Our study asks where it should be for each sentence, and how we can promise that moving it does not hurt quality.
+Good day. Our proposal is titled "A Risk-Calibrated Adaptive Handover Method for Teacher-Guided Flow-Matching Text-to-Speech Inference." The line under the title is the whole idea in one picture. Speech is generated from noise at time zero to speech at time one. A large teacher model, in blue, does the first part of that journey, and a small, fast student, in grey, finishes it. The orange mark is the handover. We want the teacher to take a shorter path, so every sentence costs less, and we decide for each sentence what the teacher hands to the student, with a statistical limit on how often this does worse than the released system.
 </script>
 
 <style>

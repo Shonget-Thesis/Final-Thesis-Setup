@@ -1,0 +1,56 @@
+<!-- 15 CALIBRATION -->
+<section class="scene" data-ch="3" data-sec="3.7" data-dur="90" data-title="Calibration with a Reliability Guarantee">
+  <p class="eyebrow b fade" data-t="100">Sections 3.4.4 &amp; 3.7 · Quality Failure and Calibration</p>
+  <h2 class="b up" data-t="250">Learn-Then-Test Calibration, Path by Path</h2>
+  <div class="spl b grow" data-t="600">
+    <div class="d"><span>Development</span><span>n<sub>dev</sub></span></div>
+    <div class="c"><span>Calibration</span><span>n</span></div>
+    <div class="e"><span>Test</span><span>n<sub>test</sub></span></div>
+    <div class="l"><span>LibriSpeech-PC</span><span>test only</span></div>
+  </div>
+  <p class="splnote b fade" data-t="1100">Seed-TTS test-en speakers, no speaker in two splits · one sentence per speaker · each calibration and test speaker gets one of the 8 prompt conditions, in equal shares</p>
+  <div class="cal">
+    <div class="panel b up" data-t="1500" style="padding:18px 22px">
+      <div class="ph">Quality failure · one rule for every system</div>
+      <div class="eq" style="font-size:21px;white-space:normal;padding:10px 16px">F = 1 if WER &gt; c or SIM &lt; s<sub>min</sub> or UTMOS &lt; u<sub>min</sub></div>
+      <p class="txt" style="font-size:17.5px;margin-top:10px">Floors s<sub>min</sub>, u<sub>min</sub>: a low quantile of the <strong>reproduced released system</strong> on clean development prompts, fixed before calibration. The released system is judged by the same rule, so its own failures are measured, not assumed zero.</p>
+    </div>
+    <div class="panel b up" data-t="2200" style="padding:18px 22px">
+      <div class="ph">Fixed-sequence test, each path at level <span style="text-transform:none">δ/3</span></div>
+      <div class="chips">
+        <span class="ok b pop" data-t="2700">λ₁<small>accept</small></span><span class="ok b pop" data-t="2900">λ₂<small>accept</small></span><span class="ok b pop" data-t="3100">λ₃<small>accept</small></span><span class="ok b pop" data-t="3300">…</span><span class="ok b pop" data-t="3500">λ<sub>g</sub><small>accept</small></span><span class="no b pop" data-t="3900">λ<sub>g+1</sub><small>stop</small></span>
+      </div>
+      <div class="eq o" style="font-size:20px;white-space:normal;padding:10px 16px;margin-top:12px">p<sub>k,g</sub> = P(Bin(n, α) ≤ n <span class="hat">R</span><sub>k,g</sub>) &nbsp;≤&nbsp; δ/3 &nbsp;→ accept</div>
+      <p class="txt" style="font-size:17.5px;margin-top:10px">Safest threshold first; stop at the first one not accepted. <strong><span class="hat">λ</span><sub>k</sub></strong> is the last accepted, or <strong>none</strong>: that path falls back to the released system. Counted from recorded outputs, no new synthesis.</p>
+    </div>
+  </div>
+  <div class="gua">
+    <div class="eq o b up" data-t="4600" style="font-size:24px">P( R(k, <span class="hat">λ</span><sub>k</sub>) ≤ α for every k ∈ {2, 4, 6} ) ≥ 1 − δ<small>Proposition 3.10 · on average over new inputs like the calibration mix</small></div>
+    <div class="eq b up" data-t="5200" style="font-size:24px">n ≥ ln(δ/3) ⁄ ln(1 − α)<small>minimum calibration size with zero failures · α, δ fixed in the protocol (e.g. 67 at α = 0.05, δ = 0.10)</small></div>
+  </div>
+  <footer class="cite b fade" data-t="2600"><span class="k">Sources</span><span>Angelopoulos et al. (2025), <em>Learn then test</em> · Bauer (1991) · Clopper &amp; Pearson (1934) · Wu et al. (2025) · Proposal Definition 3.1, Algorithm 3.4, Eqs. 3-22 to 3-24, Appendix A</span></footer>
+</section>
+
+<script type="text/slide-script">
+Now, how do we set each path's threshold with a guarantee? The bar at the top shows the data: Seed-TTS speakers divided into development, calibration and test splits, with no speaker in two splits and one sentence per speaker, plus LibriSpeech-PC, used only for testing. Each calibration and test speaker gets one of the eight prompt conditions, in equal shares. Calibration needs a pass-or-fail outcome, shown on the left: an output fails if its word error rate is above a ceiling, or its speaker similarity or UTMOS is below a floor. The floors come from the reproduced released system on clean development prompts, and the same rule judges every system, including the released one, so its failures are measured, not assumed to be zero, as the panel asked. On the right is the Learn-Then-Test procedure for one path. Thresholds are tested from the safest to the least safe. Each gets a binomial p-value from its number of excess failures, and is accepted if that p-value is at most delta over three, because the confidence is shared equally among the three paths. Testing stops at the first threshold that is not accepted; lambda-hat-k is the last accepted one, or none, in which case that path falls back to the released system. Everything is counted from recorded outputs. At the bottom is the guarantee: with probability at least one minus delta, every calibrated path adds failures on at most a share alpha of new inputs. And the formula on the right links the choices: with zero failures, the number of calibration speakers must be at least log of delta over three divided by log of one minus alpha; for example, sixty-seven speakers at alpha five percent and delta ten percent. The actual values will be fixed in the study protocol.
+</script>
+
+<style>
+  .spl { display: flex; height: 58px; gap: 6px; margin-top: 18px }
+  .spl div { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-family: var(--mono); font-weight: 700; font-size: 17px; letter-spacing: .05em; border-radius: 4px }
+  .spl .d { flex: 1; background: rgba(15,23,42,.07); color: var(--fg) }
+  .spl .c { flex: 1.6; background: var(--orange-grad); color: #fff }
+  .spl .e { flex: 1.6; background: var(--blue-grad); color: #fff }
+  .spl .l { flex: 1.1; background: #fff; border: 2px dashed #0284C7; color: var(--blue-dark) }
+  .splnote { font-family: var(--mono); font-size: 14px; color: var(--dim); margin-top: 8px; letter-spacing: .02em }
+  .cal { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 16px }
+  .chips { display: flex; gap: 8px; flex-wrap: nowrap }
+  .chips span { flex: 1; text-align: center; padding: 8px 4px 6px; border-radius: 6px; font-family: var(--math); font-style: italic; font-size: 20px; color: var(--fg) }
+  .chips span small { display: block; font-family: var(--mono); font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-top: 2px }
+  .chips .ok { background: rgba(2,132,199,.10); border: 1px solid rgba(2,132,199,.4) }
+  .chips .ok small { color: var(--blue) }
+  .chips .no { background: rgba(234,88,12,.10); border: 1.5px solid var(--orange) }
+  .chips .no small { color: var(--orange-dark) }
+  .gua { display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px; margin-top: 16px }
+  .gua .eq { white-space: normal; padding: 12px 20px }
+</style>

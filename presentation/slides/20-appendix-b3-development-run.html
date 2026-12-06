@@ -1,0 +1,40 @@
+<!-- 20 APPENDIX B.3 -->
+<section class="scene s-b3" data-ch="4" data-sec="App. B.3" data-dur="80" data-title="Appendix B.3: Development Run of the Router">
+  <p class="eyebrow o b fade" data-t="100">Appendix B.3 · Development Run of the Payload Router</p>
+  <h2 class="b up" data-t="250">What Justified the Router Design</h2>
+  <div class="bp" style="grid-template-columns:1.1fr .9fr">
+    <div class="stack" style="gap:12px">
+      <p class="mono b fade" data-t="600" style="font-size:15px;font-weight:600;letter-spacing:.12em;color:var(--dim)">30 DEVELOPMENT SPEAKERS · 8 CONDITIONS · PATH k = 4 · GATE 20 dB · THRESHOLD 0.34</p>
+      <table class="tbl bt b fade" data-t="800">
+        <thead><tr><th>System</th><th>Passes</th><th>UTMOS</th><th>WER</th><th>SIM</th><th>Clean time</th></tr></thead>
+        <tbody>
+          <tr class="hl2"><td>Payload router (SNR + residual)</td><td>13</td><td>2.950</td><td>0.047</td><td>0.883</td><td>2.11 s</td></tr>
+          <tr><td>SNR gate only</td><td>12.3</td><td>2.376</td><td>0.048</td><td>0.868</td><td>1.94 s</td></tr>
+          <tr><td>SNR gate + stabilization score</td><td>12.4</td><td>2.519</td><td>0.049</td><td>0.874</td><td>—</td></tr>
+          <tr><td>Never project (teacher payload)</td><td>12</td><td>2.256</td><td>0.523</td><td>0.850</td><td>1.95 s</td></tr>
+          <tr><td>Always project (Q)</td><td>13</td><td>2.963</td><td>0.048</td><td>0.885</td><td>2.12 s</td></tr>
+          <tr><td>Released DMOSpeech 2</td><td>21</td><td>2.368</td><td>0.054</td><td>0.859</td><td>3.41 s</td></tr>
+          <tr><td>Student restarted from its draft</td><td>3</td><td>3.114</td><td>0.031</td><td>0.884</td><td>0.51 s</td></tr>
+        </tbody>
+      </table>
+      <p class="txt b up" data-t="1300" style="font-size:16.5px;color:var(--dim)">Few speakers and a threshold chosen without a statistical test: these figures guided the design and are <strong>not evidence</strong> for the final method.</p>
+    </div>
+    <div class="stack" style="gap:12px">
+      <p class="mono b fade" data-t="1700" style="font-size:15px;font-weight:600;letter-spacing:.12em;color:var(--dim)">THREE FINDINGS THAT SHAPED CHAPTER 3</p>
+      <div class="bf b right" data-t="2000"><span>1</span><div><h3>The residual sees what the gate misses</h3><p>As a detector of inputs that needed the projection: AUC <b>0.864</b> for the residual, 0.697 for the stabilization score, 0.538 for the SNR. UTMOS +0.57 over the gate alone.</p></div></div>
+      <div class="bf b right" data-t="2700"><span>2</span><div><h3>Routing keeps the teacher’s variety</h3><p>On clean prompts the router kept <b>96%</b> of the teacher’s added pitch variety, always projecting 87%; so the router chooses instead of always correcting.</p></div></div>
+      <div class="bf b right" data-t="3400"><span>3</span><div><h3>The student alone is a strong competitor</h3><p>Best quality at 3 passes but the least variety, so it is a compared system, with a <b>pre-specified test</b> of whether the teacher’s variety justifies its passes.</p></div></div>
+    </div>
+  </div>
+  <footer class="cite b fade" data-t="2600"><span class="k">From</span><span>Proposal Appendix B.3 and Table B.2 · severe reverberation and telephone prompts remained difficult for every system</span></footer>
+</section>
+
+<script type="text/slide-script">
+The last preliminary experiment tested the payload router itself, on 30 development speakers under the eight prompt conditions, with the four-step path, the 20-decibel gate, and a residual threshold of 0.34 fixed beforehand from a small screen. The table compares it with the signals of the earlier method, with each payload used alone, with the released system and with the student restarted from its own draft. Three findings shaped Chapter Three. First, the residual detects damage that the SNR gate misses: as a detector of inputs that needed the projection, its area under the ROC curve was 0.864, against 0.697 for the stabilization score and 0.538 for the SNR, and the router's UTMOS was 0.57 higher than the gate alone. Second, routing keeps the teacher's variety: on clean prompts the router kept 96 percent of the teacher's added pitch variety, while always projecting kept 87 percent, which is why the router chooses instead of always correcting. Third, the student alone is a strong competitor: best quality at three passes, but the least variety; so it is a compared system, and we fix in advance a test of whether the router's variety justifies the teacher's passes. These runs used few speakers and an untested threshold, so they guided the design but are not evidence for the final method.
+</script>
+
+<style>
+  .tbl.bt tr.hl2 td { color: var(--orange-dark); -webkit-text-fill-color: var(--orange-dark); font-weight: 700; background: rgba(234,88,12,.06) }
+  .s-b3 .tbl.bt td { padding: 8px 10px; font-size: 16px }
+  .s-b3 .tbl.bt td:first-child { min-width: 270px }
+</style>

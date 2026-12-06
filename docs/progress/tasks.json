@@ -427,9 +427,8 @@
         "presentation/build.py",
         "presentation/template.html",
         "presentation/slides/01-title.html",
-        "presentation/slides/17-appendix-preliminary-experiments.html",
-        "presentation/slides/18-appendix-signal-diagnostic.html",
-        "presentation/slides/19-appendix-simulation-and-prototype.html",
+        "presentation/slides/19-appendix-b-preliminary.html",
+        "presentation/slides/20-appendix-b3-development-run.html",
         "presentation/proposal-defense-slides.pdf",
         "docs/progress/log/2026-10-25-defense-walkthrough.md",
         "docs/progress/log/2026-10-27-vector-slides-pdf.md",
@@ -1200,6 +1199,25 @@
         "docs/progress/log/2026-11-19-baseline-handover-diagram.md"
       ],
       "validation": "2026-11-19: Visually inspected 3200x1800 PNG (906,686 bytes, SHA-256 ebb57733...) and verified identical copy in paper/figures/baseline_handover_architectures.png; latexmk -interaction=nonstopmode -halt-on-error -Werror main.tex exited 0 (109 pages, 3,124,040 bytes) with Appendix E pages visually verified via pdftoppm; render_progress.py, check_workspace.py, and unittest pass after final edits. Pending teacher/adviser review."
+    },
+    {
+      "id": "PRES-004",
+      "title": "Update proposal deck from the concept version to the payload-router manuscript",
+      "owner": "Mark Vincent D. Limpahan",
+      "status": "review",
+      "updated": "2026-12-06",
+      "acceptance": "presentation/slides holds 21 slides following the current manuscript (Chapters 1-3 with candidate teacher paths k in {2,4,6}, payload router, Learn-Then-Test per path; Appendices A, B.1-B.3; revision matrix); index.html and SCRIPT.md rebuilt; README deck structure updated; every slide renders without overflow or console errors.",
+      "evidence": [
+        "presentation/slides/11-architecture.html",
+        "presentation/slides/12-candidate-teacher-paths.html",
+        "presentation/index.html",
+        "presentation/SCRIPT.md",
+        "presentation/README.md",
+        "presentation/template.html",
+        "presentation/build.py",
+        "docs/progress/log/2026-12-06-deck-payload-router.md"
+      ],
+      "validation": "2026-12-06: build.py --sync-md built 21 slides; all 21 slides screenshotted after their beats completed and visually checked; PDF re-export pending on a machine with Google Fonts access."
     }
   ]
 }

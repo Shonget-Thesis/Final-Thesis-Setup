@@ -5,14 +5,14 @@ An animated, full-screen presentation of the thesis proposal (Chapters 1–3) fo
 | File / Directory | What it is |
 | --- | --- |
 | [index.html](index.html) | The compiled standalone walkthrough: 19 scenes, single HTML file, full-screen layout (double-click ready) |
-| [slides/](slides/) | 19 modular slide files containing slide markup, presenter script notes, and slide-specific styles |
+| [slides/](slides/) | 21 modular slide files containing slide markup, presenter script notes, and slide-specific styles |
 | [template.html](template.html) | Base HTML shell, layout, cosmic field background, typography, and presentation controller |
 | [build.py](build.py) | Fast builder (<30ms) to compile modular slides into `index.html` (supports `--watch`, `--serve`, `--sync-md`, `--pdf`) |
 | [SCRIPT.md](SCRIPT.md) | The presenter script, one section per scene, about 21 minutes at the auto-play pace (about 17 without the appendix) |
 
 ## Editing slides
 
-Each slide is modular and located in `slides/` (e.g. `slides/01-title.html`, `slides/05-one-handover-for-every-input.html`).
+Each slide is modular and located in `slides/` (e.g. `slides/01-title.html`, `slides/12-candidate-teacher-paths.html`).
 
 Inside each slide file, you'll find:
 1. `<section class="scene ...">` — The slide HTML markup.
@@ -42,12 +42,15 @@ Inside each slide file, you'll find:
   python presentation/build.py --pdf
   ```
 
-## Deck structure (compact version, 2026-10-27)
+## Deck structure (payload router, 2026-12-06)
 
-- **Chapter I (slides 3–7):** background (flow matching, cost, distillation), the model at a glance (zooms into inference and the handover), the problem with the T4 evidence of Appendix D.1, objectives, scope.
-- **Chapter II (slides 8–9):** the comparative table of adaptive methods (all seven rows of Table 2.1) and the gap map.
-- **Chapter III (slides 10–16):** architecture, candidate switching times, the two signals, the stopping rule, calibration with the guarantee, research design and workflow, and contribution and summary.
-- **Appendix (slides 17–19):** preliminary and two-grid rehearsal experiments (D.1–D.3 & EXP-017), signal diagnostic & premature stabilization (D.4–D.5 & EXP-011–015), and live T4 online early-stopping & risk calibration (B–C & EXP-018).
+The deck follows the proposal manuscript on `main` (payload router, candidate teacher paths k ∈ {2, 4, 6}, Learn-Then-Test per path, Appendices A and B).
+
+- **Proposal (slides 1–2):** title and chapter overview.
+- **Chapter I (slides 3–8):** background and cost (1.1), the model at a glance, conceptual framework (Figure 1.1), problem statement with RQ1–RQ3 and the Appendix B.1 evidence, general and specific objectives, scope, limitations and beneficiaries.
+- **Chapter II (slides 9–10):** input-adaptive computation (Table 2.1) and the research gap (2.9).
+- **Chapter III (slides 11–17):** system architecture (Figure 3.1), candidate teacher paths and cost C(k), quantile projection with the invariant residual and prompt SNR, the routing rule and Propositions 3.6–3.9, Learn-Then-Test calibration per path (Proposition 3.10, n ≥ 67), evaluation and robustness, contribution and summary.
+- **Appendix (slides 18–21):** Appendix A sample calculation, Appendix B.1–B.2 preliminary experiments, B.3 development run of the router, and the revision matrix (22 concept-defense comments with their locations).
 - There is no separate thank-you slide: stepping past the last appendix slide returns to the title.
 
 ## Opening it
@@ -67,9 +70,7 @@ Open `index.html` in a current Chrome, Edge or Firefox (double-click works; no s
 
 ## Provenance and limits
 
-The main proposal slides (`01`–`16`) follow the proposal PDF of October 2026 (`paper/main.tex` as compiled then): Chapters 1–3 and Appendix A's sample calculations. The Appendix slides (`17`–`19`) present both the proposal appendices and the post-proposal Tesla T4 development findings (`AUDIT-001`, `EXP-011` through `EXP-018`), explicitly labeled as development evidence rather than unseen held-out validation. (Earlier slides 20–22 covering `STAC` and Two-Axis Handover were removed from the active deck on 2026-11-17 at the requester's request.)
+All slides follow the proposal manuscript of November–December 2026 (`paper/main.tex` on `main`). Values on slides 12 and 18 (10/13/16 passes, t_k, the worked example) are illustrative and come from Appendix A; Chapter 3 of the paper itself carries no computed values. Appendix B.1–B.3 figures are development evidence that shaped the method, not held-out results.
 
-- `proposal-defense-slides.pdf` is exported for all 19 active slides via `python presentation/build.py --pdf`. On Windows the export can leave its headless Edge running on port 9229, which makes the next export hang: end those `msedge.exe` processes (their command line contains `slide_pdf_`) before exporting again.
-
-- Numbers marked illustrative on main slides `12` and `14` come from Appendix A, and the right-hand stress-test bars on slide `19` come from Appendix B (Table B.1).
-- Changes on the unmerged `paper/adviser-revisions` branch are not reflected either.
+- `proposal-defense-slides.pdf` is exported via `python presentation/build.py --pdf` (Edge or Chrome on Windows, macOS or Linux). Export it on a machine with internet access so Google Sans loads; without it the PDF falls back to other fonts. On Windows the export can leave its headless Edge running on port 9229, which makes the next export hang: end those `msedge.exe` processes (their command line contains `slide_pdf_`) before exporting again.
+- The Figma copy reflects the older concept deck.

@@ -1,0 +1,107 @@
+<!-- 07 OBJECTIVES -->
+        <section class="scene" data-ch="1" data-sec="1.4" data-dur="70" data-title="Research Objectives">
+          <p class="eyebrow b fade" data-t="100">Section 1.4 · Objectives of the Study</p>
+          <h2 class="b up" data-t="250">General &amp; Specific Research Objectives</h2>
+          <div class="gen b up" data-t="600"><span>General objective</span>
+            <p>Develop and evaluate a <strong>training-free, risk-calibrated payload router</strong> that chooses, for each utterance, what the teacher hands to the student, so that every utterance costs <strong>fewer forward passes</strong> than the released system while the rate of <strong>excess failures</strong> stays within a risk limit set beforehand, with all weights unchanged.</p></div>
+          <div class="objs">
+            <div class="obj b up" data-t="1300">
+              <div class="on-line b grow" data-t="1300"></div>
+              <div class="num">1</div>
+              <h3>Characterize</h3>
+              <p>Reproduce the released system and the other established configurations; measure WER, SIM, UTMOS, forward passes and runtime for the released system and for both payloads of each candidate teacher path, on clean and degraded prompts.</p>
+              <div class="out">→ quality and cost of each payload</div>
+            </div>
+            <div class="obj b up" data-t="1900">
+              <div class="on-line b grow" data-t="1900"></div>
+              <div class="num">2</div>
+              <h3>Develop &amp; calibrate</h3>
+              <p>Formulate the payload choice; define the corrected payload, the residual and the routing rule and prove their properties; calibrate the router’s threshold for each path with Learn-Then-Test at a set limit and confidence.</p>
+              <div class="out">→ router + threshold <span style="text-transform:none"><span class="hat">λ</span><sub>k</sub></span> per path</div>
+            </div>
+            <div class="obj b up" data-t="2500">
+              <div class="on-line b grow" data-t="2500"></div>
+              <div class="num">3</div>
+              <h3>Evaluate</h3>
+              <p>On unseen speakers and a second dataset, compare each calibrated path with established systems and simpler routers; identify the least costly path within the limit; check the guarantee and its robustness.</p>
+              <div class="out">→ comparison matrix, best path</div>
+            </div>
+          </div>
+          <footer class="cite b fade" data-t="3000"><span class="k">From</span><span>Proposal, Section 1.4 · all pretrained weights unchanged; training-free</span></footer>
+        </section>
+
+<script type="text/slide-script">
+Our general objective, on top, is to develop and evaluate a training-free, risk-calibrated payload router: it chooses, for each utterance, what the teacher hands to the student, so that every utterance costs fewer forward passes than the released system, while the rate of excess failures stays within a limit we set beforehand, and no weight is changed. The three cards are the specific objectives, with the output of each written underneath. One, characterize: reproduce the released system and the other established configurations, and measure word error rate, speaker similarity, predicted naturalness, forward passes and runtime for the released system and for both payloads of every candidate teacher path, on clean and degraded prompts. Two, develop and calibrate: formulate the choice, define the corrected payload, the residual and the routing rule, prove their properties, and calibrate the router's threshold for each path with Learn-Then-Test. Three, evaluate: on speakers never used for development or calibration, and on a second dataset, compare every calibrated path with established systems and simpler versions of the router, identify the least costly path that stays within the limit, and check the guarantee and how robust it is.
+</script>
+
+<style>
+/* S5 */
+    .objs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+      margin-top: 24px
+    }
+    .gen { margin-top: 22px; border-left: 4px solid var(--blue); padding: 12px 0 12px 22px;
+      background: linear-gradient(90deg, rgba(2,132,199,.08), transparent 75%); border-radius: 0 6px 6px 0 }
+    .gen span { font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--blue) }
+    .gen p { font-size: 21px; line-height: 1.45; color: var(--muted); margin-top: 4px; max-width: 120ch }
+    .gen strong { color: var(--fg); -webkit-text-fill-color: var(--fg) }
+
+    .obj {
+      border: 1px solid var(--line-2);
+      background: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      border-radius: 8px;
+      padding: 28px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+      position: relative;
+    }
+
+    .obj .on-line {
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      right: -1px;
+      height: 4px;
+      background: var(--orange-grad);
+      border-radius: 4px 4px 0 0;
+    }
+
+    .obj .num {
+      font-family: var(--display);
+      font-size: 78px;
+      font-weight: 850;
+      line-height: .8;
+      background: var(--orange-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .obj h3 {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .obj p {
+      font-size: 19px;
+      line-height: 1.45;
+      color: var(--muted)
+    }
+
+    .obj .out {
+      margin-top: auto;
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 14.5px;
+      letter-spacing: .06em;
+      color: var(--blue);
+      text-transform: uppercase;
+      border-top: 1px solid var(--line);
+      padding-top: 14px
+    }
+</style>

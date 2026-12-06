@@ -1,0 +1,57 @@
+<!-- 14 ROUTING RULE -->
+<section class="scene" data-ch="3" data-sec="3.6" data-dur="80" data-title="Formulation and Routing Rule">
+  <p class="eyebrow b fade" data-t="100">Sections 3.6.1 &amp; 3.6.6 · Problem Formulation and Routing Rule</p>
+  <h2 class="b up" data-t="250">Keep the Teacher’s Estimate as Often as the Risk Allows</h2>
+  <div class="rr">
+    <div class="stack" style="gap:14px">
+      <div class="panel b up" data-t="600" style="padding:20px 24px">
+        <div class="ph">Payload routing rule · path <span style="text-transform:none">k</span>, threshold <span style="text-transform:none">λ</span></div>
+        <div class="rcase">
+          <span class="pi">π<sub>k,λ</sub>(x) =</span>
+          <span class="brace">{</span>
+          <div class="cases">
+            <div><b class="qo">Q(x̂₁, s₀)</b><span>if <i>Ŝ</i> &lt; θ &nbsp;or&nbsp; <i>r</i> &gt; λ</span></div>
+            <div><b class="qb">x̂₁</b><span>otherwise</span></div>
+          </div>
+        </div>
+        <p class="txt" style="font-size:18px;margin-top:10px">Clearly noisy prompt, or the teacher moved too far from the draft: <strong>correct</strong>. Otherwise: <strong>trust the teacher</strong>. The student then finishes with 4 − k/2 steps.</p>
+      </div>
+      <div class="panel b up" data-t="1600" style="padding:20px 24px">
+        <div class="ph">Router calibration problem, solved per path</div>
+        <div class="eq o" style="font-size:24px">λ*<sub>k</sub> = max { λ ∈ Λ : R(k, λ) ≤ α }, &nbsp;k ∈ {2, 4, 6}<small>highest safe threshold: a larger λ hands more inputs the teacher’s estimate</small></div>
+        <div class="eq" style="font-size:22px;margin-top:10px">e(x, k, λ) = F(x, y<sub>k,λ</sub>) · (1 − F(x, y<sub>ref</sub>))<small>excess failure: the router fails where the released system passes · risk R = E[e]</small></div>
+        <p class="txt" style="font-size:18px;margin-top:10px">Proposition 3.2: the router’s failure rate is at most the released system’s <strong>plus R</strong>, so R ≤ α means at most α more failures.</p>
+      </div>
+    </div>
+    <div class="props">
+      <p class="mono b fade" data-t="2600" style="font-size:15px;font-weight:600;letter-spacing:.14em;color:var(--dim)">FOUR PROVEN PROPERTIES</p>
+      <div class="pc b right" data-t="2900"><span class="pn">Prop. 3.6</span><h3>Fixed cost, no added network</h3><p>Every input on path k costs C(k), for either payload; the SNR, projection, residual and decision run no network.</p></div>
+      <div class="pc b right" data-t="3500"><span class="pn">Prop. 3.7</span><h3>Monotone routing</h3><p>Raising λ can only move inputs to the teacher’s estimate, so the routing rate falls as λ rises.</p></div>
+      <div class="pc b right" data-t="4100"><span class="pn">Prop. 3.8</span><h3>Safe fallback</h3><p>If no threshold passes calibration, the path uses the released system, whose excess risk is zero.</p></div>
+      <div class="pc b right" data-t="4700"><span class="pn">Prop. 3.9</span><h3>Hindsight bound</h3><p>No two-payload rule beats choosing with hindsight; reported per path as the lowest possible risk.</p></div>
+    </div>
+  </div>
+  <footer class="cite b fade" data-t="2600"><span class="k">From</span><span>Proposal Eqs. 3-12 and 3-13, Definition 3.5, Propositions 3.2 and 3.6–3.9 · Teerapittayanon et al. (2016) · Schuster et al. (2022)</span></footer>
+</section>
+
+<script type="text/slide-script">
+Once a teacher path is fixed, every input costs the same, and the router only chooses the payload. Top left is the routing rule: hand over the projection if the prompt SNR is below the gate, or if the residual is above the threshold lambda; otherwise hand over the teacher's own estimate. In words: if the prompt is clearly noisy, or the teacher has moved too far from the draft, correct; otherwise trust the teacher, because its estimate carries all of its detail, including the pitch variety that the student lacks. Below is the problem we solve for each path: find the highest threshold whose risk stays within the tolerance alpha. A higher threshold hands more inputs the teacher's estimate. The risk is the rate of excess failures: inputs on which the router fails our quality rule while the released system passes. Proposition 3.2 shows why this is the right quantity: the router's failure rate is at most the released system's plus that risk. On the right are four properties we prove. The cost is fixed and no network is added. Routing is monotone, so raising the threshold only sends more inputs to the teacher. If calibration accepts no threshold, the path falls back to the released system, with zero excess risk. And no rule that chooses between the two payloads can beat choosing with hindsight, which we report as a lower limit for each path.
+</script>
+
+<style>
+  .rr { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; margin-top: 18px }
+  .rcase { display: flex; align-items: center; gap: 14px; font-family: var(--math); font-size: 26px; color: var(--fg) }
+  .rcase .pi { font-style: italic }
+  .rcase .brace { font-size: 74px; line-height: .8; font-weight: 200; color: var(--muted); font-family: var(--font-primary) }
+  .rcase .cases { display: flex; flex-direction: column; gap: 10px }
+  .rcase .cases div { display: grid; grid-template-columns: 150px 1fr; align-items: baseline; gap: 14px }
+  .rcase .cases span { font-family: var(--font-primary); font-size: 20px; color: var(--muted) }
+  .rcase .cases i { font-style: italic; color: var(--fg) }
+  .rcase .qo { color: var(--orange-dark); font-weight: 600; font-family: var(--font-primary); font-size: 24px }
+  .rcase .qb { color: var(--blue-dark); font-weight: 600; font-family: var(--font-primary); font-size: 24px }
+  .props { display: flex; flex-direction: column; gap: 12px }
+  .pc { border: 1px solid var(--line-2); border-left: 4px solid var(--orange); background: #fff; border-radius: 8px; padding: 14px 18px; box-shadow: 0 4px 14px rgba(15,23,42,.04) }
+  .pc .pn { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--orange); text-transform: uppercase }
+  .pc h3 { font-size: 20px; margin: 4px 0 4px }
+  .pc p { font-size: 17.5px; line-height: 1.4; color: var(--muted) }
+</style>

@@ -1,0 +1,72 @@
+<!-- 11 ARCHITECTURE -->
+<section class="scene" data-ch="3" data-sec="3.2" data-dur="80" data-title="System Architecture">
+  <p class="eyebrow b fade" data-t="100">Section 3.2 · System Architecture</p>
+  <h2 class="b up" data-t="250">Risk-Calibrated Payload Router</h2>
+  <svg class="ar" viewBox="0 0 1400 580" role="img" aria-label="Architecture of the payload router. The teacher runs k guided steps and gives its estimate; the student makes a one-pass draft from noise; the quantile projection and the invariant residual are computed from both without any network; the router hands the student the projection if the prompt SNR is below the gate or the residual is above the calibrated threshold, and the teacher's estimate otherwise; the student finishes and the vocoder produces the waveform. An offline calibrator sets the threshold for each path.">
+    <defs>
+      <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748B" /></marker>
+      <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#EA580C" /></marker>
+    </defs>
+    <!-- wires (drawn first) -->
+    <path class="w b draw" data-t="900" d="M190 250 H246" marker-end="url(#arA)" />
+    <path class="w b draw" data-t="1000" d="M105 300 V416" marker-end="url(#arA)" />
+    <path class="w b draw" data-t="1700" d="M190 465 H246" marker-end="url(#arA)" />
+    <path class="w b draw" data-t="2300" d="M500 250 H806" marker-end="url(#arA)" />
+    <path class="w b draw" data-t="2500" d="M530 250 V430 H556" marker-end="url(#arA)" />
+    <path class="w b draw" data-t="2500" d="M500 485 H556" marker-end="url(#arA)" />
+    <path class="wo b draw" data-t="3300" d="M810 460 H900 V334" marker-end="url(#arO)" />
+    <path class="wo b draw" data-t="3900" d="M105 200 V95 H556" marker-end="url(#arO)" />
+    <path class="wo b draw" data-t="4300" d="M780 95 H880 V184" marker-end="url(#arO)" />
+    <path class="wo b draw" data-t="5200" d="M1050 90 H920 V184" marker-end="url(#arO)" />
+    <path class="w b draw" data-t="5800" d="M990 250 H1046" marker-end="url(#arA)" />
+    <path class="w b draw" data-t="6400" d="M1220 250 H1256" marker-end="url(#arA)" />
+    <!-- wire labels -->
+    <text class="wl b fade" data-t="2400" x="650" y="238" text-anchor="middle">x̂₁</text>
+    <text class="wl o b fade" data-t="3400" x="855" y="452" text-anchor="middle">Q, r</text>
+    <text class="wl o b fade" data-t="4400" x="842" y="86" text-anchor="middle">Ŝ</text>
+    <text class="wl o b fade" data-t="5300" x="985" y="80" text-anchor="middle"><tspan>λ</tspan><tspan font-size="12" dx="-8.5" dy="-10">^</tspan><tspan font-size="12" dx="2" dy="14">k</tspan></text>
+    <text class="wl b fade" data-t="5900" x="1018" y="232" text-anchor="middle">yes: Q</text>
+    <text class="wl b fade" data-t="5900" x="1018" y="282" text-anchor="middle">no: x̂₁</text>
+    <!-- nodes -->
+    <g class="nd b fade" data-t="600"><rect x="20" y="200" width="170" height="100" /><text class="hd" x="36" y="236">Input</text><text class="sm" x="36" y="262">prompt audio,</text><text class="sm" x="36" y="284">prompt + target text</text></g>
+    <g class="nd t b fade" data-t="1200"><rect x="250" y="195" width="250" height="110" /><text class="hd" x="266" y="230">Teacher</text><text class="sm" x="266" y="256">k guided steps to t<tspan font-size="12" dy="4">k</tspan><tspan dy="-4">, estimate x̂₁</tspan></text><text class="sm" x="266" y="280">2k + 2 passes · frozen</text></g>
+    <g class="nd b fade" data-t="1100"><rect x="20" y="420" width="170" height="90" /><text class="hd" x="36" y="456">Duration</text><text class="sm" x="36" y="482">predictor, as released</text></g>
+    <g class="nd s b fade" data-t="1900"><rect x="250" y="420" width="250" height="90" /><text class="hd" x="266" y="456">Student draft s₀</text><text class="sm" x="266" y="482">one step from noise · 1 pass</text></g>
+    <g class="nd a b fade" data-t="2900"><rect x="560" y="400" width="250" height="120" /><text class="hd o" x="576" y="434">Quantile projection</text><text class="sm" x="576" y="460">Q(x̂₁, s₀) and invariant</text><text class="sm" x="576" y="482">residual r</text><text class="sm" x="576" y="504">no network · 0 passes</text></g>
+    <g class="nd a b fade" data-t="3700"><rect x="560" y="50" width="220" height="90" /><text class="hd o" x="576" y="86">Prompt SNR Ŝ</text><text class="sm" x="576" y="112">frame energies · 0 passes</text></g>
+    <g class="nd a b pop" data-t="4700"><polygon points="900,170 990,250 900,330 810,250" /><text class="dq" x="900" y="240" text-anchor="middle">Ŝ &lt; θ</text><text class="dq sm2" x="900" y="260" text-anchor="middle">or</text><text class="dq" x="900" y="282" text-anchor="middle">r &gt; <tspan>λ</tspan><tspan font-size="12" dx="-8.5" dy="-10">^</tspan><tspan font-size="12" dx="2" dy="14">k</tspan><tspan dy="-4"> ?</tspan></text></g>
+    <g class="nd a b fade" data-t="5000"><rect x="1050" y="40" width="300" height="100" /><text class="hd o" x="1066" y="76">Offline calibrator</text><text class="sm" x="1066" y="102">Learn-Then-Test → <tspan>λ</tspan><tspan font-size="12" dx="-8.5" dy="-10">^</tspan><tspan font-size="12" dx="2" dy="14">k</tspan><tspan dy="-4"> per path</tspan></text><text class="sm" x="1066" y="124">runs once, before use</text></g>
+    <g class="nd s b fade" data-t="6000"><rect x="1050" y="195" width="170" height="110" /><text class="hd" x="1066" y="230">Student</text><text class="sm" x="1066" y="256">4 − k/2 steps</text><text class="sm" x="1066" y="278">from j = k/2 · frozen</text></g>
+    <g class="nd b fade" data-t="6500"><rect x="1260" y="200" width="130" height="100" /><text class="hd" x="1276" y="236">Vocos</text><text class="sm" x="1276" y="262">mel →</text><text class="sm" x="1276" y="284">waveform</text></g>
+    <!-- cost and legend -->
+    <g class="b up" data-t="7100"><rect x="1050" y="380" width="340" height="110" rx="10" fill="rgba(2,132,199,.06)" stroke="#0284C7" stroke-width="1.5" />
+      <text class="hd" x="1068" y="412">Cost per utterance</text><text class="eqs" x="1068" y="446">C(k) = (2k+2) + 1 + (4 − k/2)</text><text class="sm" x="1068" y="474">the same for both payloads</text></g>
+    <g class="b fade" data-t="7400" font-size="15">
+      <rect x="1050" y="522" width="18" height="12" fill="rgba(2,132,199,.12)" stroke="#0284C7" /><text x="1076" y="533" fill="#334155">released network, frozen</text>
+      <rect x="1050" y="548" width="18" height="12" fill="rgba(234,88,12,.1)" stroke="#EA580C" stroke-dasharray="4 3" /><text x="1076" y="559" fill="#C2410C">added by this study</text>
+    </g>
+  </svg>
+  <footer class="cite b fade" data-t="2600"><span class="k">Sources</span><span>Li et al. (2026), <em>DMOSpeech 2</em>, AAAI · Y. Chen et al. (2025), <em>F5-TTS</em> · Siuzdak (2024), <em>Vocos</em> · Proposal Figure 3.1 and Table 3.1</span></footer>
+</section>
+
+<script type="text/slide-script">
+Chapter Three starts with the architecture. Blue and grey boxes are released networks, kept frozen; orange boxes are what this study adds. The input is the prompt audio and the prompt and target text. The teacher takes k guided steps, two, four or six depending on the candidate path, stops at the commit point t-k, and gives its estimate of the final mel-spectrogram, x-hat-one. Below, the duration predictor fixes the length, and the student makes one quick draft, s-zero, straight from noise, at one pass. From the teacher's estimate and the draft, without running any network, we form the quantile projection, Q, the corrected payload, and the invariant residual, r, which measures how far the teacher's loudness values have moved from the draft's. At the top, the prompt SNR is estimated once from frame energies. The router, the diamond, asks: is the prompt SNR below the gate theta, or is the residual above the calibrated threshold lambda-hat-k? If yes, the student receives the projection; if not, it receives the teacher's own estimate. The student finishes with four minus k over two steps, and Vocos produces the waveform. The threshold comes from the offline calibrator, which runs Learn-Then-Test once for each path. Bottom right: the cost, C of k, is the same whichever payload is chosen.
+</script>
+
+<style>
+  .ar { width: 100%; height: 580px; margin-top: 8px; font-family: var(--font-primary) }
+  .ar .w { stroke: #64748B; stroke-width: 2.5; fill: none }
+  .ar .wo { stroke: #EA580C; stroke-width: 2.5; fill: none }
+  .ar .wl { font-size: 16px; font-weight: 600; fill: #334155 }
+  .ar .wl.o { fill: #C2410C }
+  .ar .nd rect, .ar .nd polygon { fill: #fff; stroke: #CBD5E1; stroke-width: 1.5; rx: 10 }
+  .ar .nd.t rect { fill: rgba(2,132,199,.10); stroke: #0284C7 }
+  .ar .nd.s rect { fill: rgba(100,116,139,.10); stroke: #64748B }
+  .ar .nd.a rect, .ar .nd.a polygon { fill: rgba(234,88,12,.07); stroke: #EA580C; stroke-width: 2; stroke-dasharray: 6 4 }
+  .ar .hd { font-size: 19px; font-weight: 700; fill: #0F172A }
+  .ar .hd.o { fill: #C2410C }
+  .ar .sm { font-size: 15.5px; fill: #334155 }
+  .ar .dq { font-style: italic; font-size: 19px; font-weight: 600; fill: #C2410C }
+  .ar .dq.sm2 { font-family: var(--font-primary); font-style: normal; font-size: 14px }
+  .ar .eqs { font-size: 20px; font-weight: 600; fill: #0F172A }
+</style>
