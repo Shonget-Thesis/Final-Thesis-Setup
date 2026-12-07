@@ -1215,7 +1215,9 @@
         "presentation/README.md",
         "presentation/template.html",
         "presentation/build.py",
-        "docs/progress/log/2026-12-06-deck-payload-router.md"
+        "docs/progress/log/2026-12-06-deck-payload-router.md",
+        "presentation/proposal-defense-slides.pdf",
+        "docs/progress/log/2026-12-07-deck-pdf-reexport.md"
       ],
       "validation": "2026-12-06: build.py --sync-md built 21 slides; all 21 slides screenshotted after their beats completed and visually checked; PDF re-export pending on a machine with Google Fonts access."
     }
