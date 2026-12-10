@@ -1,48 +1,46 @@
-% Figure: conceptual framework (Chapter 1), input-process-output view.
-% 28 Nov 2026: speech is the only output; calibration results shown as a note.
-% 18 Nov 2026: redrawn abstractly for the payload router (27 Nov: calibration
-% selects the teacher path and threshold); the detailed
-% architecture is Figure 3.1. Gray = released system, teal = contribution.
+% Figure: conceptual framework (Chapter 1), variables view.
+% 11 Dec 2026: redrawn as a variables framework (independent, moderating,
+% dependent and controlled variables) at the team's request, so that it is no
+% longer read as a simplified architecture; the architecture is Figure 3.1.
+% Earlier versions (input-process-output) are in git history.
 \begin{figure}[!htbp]
 \centering
 \begin{adjustbox}{max width=\linewidth}
 \begin{tikzpicture}[
   font=\figfont,
-  io/.style={draw, rounded corners=2pt, fill=white, align=center, text width=2.8cm, minimum height=1.25cm, inner sep=3pt},
-  frozen/.style={draw=frozenLine, fill=frozenFill, rounded corners=2pt, align=center, text width=2.2cm, minimum height=1.35cm, inner sep=3pt},
-  contrib/.style={draw=newLine, very thick, fill=newFill, rounded corners=2pt, align=center, text width=3.3cm, minimum height=1.6cm, inner sep=4pt},
+  var/.style={draw, rounded corners=2pt, fill=white, align=left, text width=4.3cm, minimum height=1.35cm, inner sep=4pt},
+  core/.style={draw=newLine, very thick, fill=newFill, rounded corners=2pt, align=center, text width=3.6cm, minimum height=2.2cm, inner sep=4pt},
+  mod/.style={draw=newLine, fill=newFill, rounded corners=2pt, align=left, text width=7.4cm, inner sep=4pt},
+  ctl/.style={draw=frozenLine, fill=frozenFill, rounded corners=2pt, align=left, text width=15.4cm, inner sep=4pt},
   head/.style={font=\figfont\bfseries, align=center},
-  arr/.style={-{Stealth[length=2mm]}, thick},
-  lab/.style={font=\figsmall, align=center}
+  arr/.style={-{Stealth[length=2mm]}, thick}
 ]
 
-% inputs
-\node[io] (inp)  at (0,1.0)  {Speaker prompt\\(clean or noisy)\\and target text};
-\node[io] (ical) at (0,-1.95) {Held-out\\calibration speakers};
+% independent variables
+\node[head] at (0,2.6) {Independent variables};
+\node[var] (iv1) at (0,1.55) {\textbf{Teacher path}\\released path or a shorter candidate path};
+\node[var] (iv2) at (0,0)    {\textbf{Payload handed over}\\teacher's estimate or its noise-corrected version, chosen per utterance};
+\node[var] (iv3) at (0,-1.55) {\textbf{Prompt condition}\\clean or degraded speaker recording};
 
-% process: released system band
-\node[frozen] (teach) at (4.4,1.0) {Teacher\\(shorter path, same\\for every input)};
-\node[contrib] (hand) at (8.0,1.0) {\textbf{Handover decision}\\what the teacher passes:\\its estimate, or a\\noise-corrected version};
-\node[frozen] (stud)  at (11.6,1.0) {Student\\finishes the speech};
-\node[contrib, text width=3.3cm, minimum height=1.2cm] (cal) at (8.0,-1.95) {\textbf{Calibration}\\sets the threshold for\\each teacher path once};
+% process
+\node[core] (proc) at (6.2,0) {\textbf{Teacher-guided TTS with a risk-calibrated payload router}\\[2pt]training-free: weights unchanged};
 
-\begin{scope}[on background layer]
-\draw[draw=frozenLine, dashed, rounded corners=4pt] (2.9,-0.2) rectangle (13.1,2.5);
-\end{scope}
-\node[lab, anchor=south west] at (2.9,2.5) {released teacher--student TTS, weights unchanged};
+% dependent variables
+\node[head] at (12.4,2.6) {Dependent variables};
+\node[var] (dv1) at (12.4,1.55) {\textbf{Computing cost}\\forward passes and runtime};
+\node[var] (dv2) at (12.4,0)    {\textbf{Speech quality}\\WER, SIM, UTMOS and prosodic variety};
+\node[var] (dv3) at (12.4,-1.55) {\textbf{Excess-failure rate}\\failures where the released system does not fail};
 
-% outputs
-\node[io, text width=3.2cm] (o1) at (16.0,1.0)  {\textbf{Synthesized speech}\\at a fixed, lower cost};
+% moderating variables
+\node[mod] (mv) at (6.2,3.35) {\textbf{Moderating variables (calibration settings)}\\risk tolerance, confidence level, number of calibration speakers, SNR gate};
 
-\draw[arr] (inp) -- (teach);
-\draw[arr] (teach) -- (hand);
-\draw[arr] (hand) -- (stud);
-\draw[arr] (stud) -- (o1);
-\draw[arr] (ical) -- (cal);
-\draw[arr] (cal) -- node[lab, right] {threshold} (hand);
-\node[lab, anchor=north] at (cal.south) {with a stated limit on extra quality failures};
-\node[lab, anchor=south] (sig) at (8.0,2.0) {signals: prompt noise; teacher--student disagreement};
-\draw[arr, densely dotted] (sig.south) -- (hand.north);
+% controlled variables
+\node[ctl] (cv) at (6.2,-3.15) {\textbf{Controlled variables}\quad network weights; the same inputs and random starting values for every system; hardware; the released system as the reference};
+
+\foreach \v in {iv1,iv2,iv3} \draw[arr] (\v.east) -- (proc.west);
+\foreach \v in {dv1,dv2,dv3} \draw[arr] (proc.east) -- (\v.west);
+\draw[arr] (mv.south) -- (proc.north);
+\draw[arr, densely dotted] (cv.north -| proc.south) -- (proc.south);
 
 \end{tikzpicture}
 \end{adjustbox}

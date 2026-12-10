@@ -42,3 +42,13 @@ Requested by Mark Vincent D. Limpahan on top of the first round (PR #33). Branch
 - `python scripts/check_workspace.py` and the unit tests: see the PR.
 
 Nothing was invented. The only new citation was checked against the LibriTTS paper, and the binomial figure was computed.
+
+## Later the same day (third pass, team decisions)
+
+- "Training-free" kept in the general objective.
+- Specific Objective 1 combines the two proposed phrasings: it establishes the quality and cost of the released system and of each candidate path with either payload, under clean and degraded prompts, to determine how shortening the teacher changes them.
+- Figure 1.1 redrawn as a variables framework: independent (teacher path, payload, prompt condition), moderating (calibration settings: tolerance, confidence, number of calibration speakers, SNR gate), dependent (cost, quality, excess-failure rate) and controlled (weights, inputs and seeds, hardware, released system as reference). The Section 1.4 text was rewritten to match and links each objective to its variables.
+- Table 3.1 (components): "$k\in\{2,4,6\}$" replaced by "$k$".
+- Calibration size: kept as an appendix clarification (Appendix A, Step 8); no main-text change.
+- Compliance matrix rows 16, 18 and 22 updated.
+- Checks: `latexmk -Werror` exit 0, 87 pages, 0 overfull; compliance matrix 5 pages, no undefined references; Figure 1.1 inspected as an image.
