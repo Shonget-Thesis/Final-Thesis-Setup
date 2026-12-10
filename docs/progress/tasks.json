@@ -1265,9 +1265,10 @@
         "docs/progress/log/2026-12-10-proposal-defense-revisions.md",
         "paper/references.bib",
         "docs/progress/log/2026-12-11-proposal-defense-revisions-2.md",
-        "paper/figures/fig_conceptual.tex"
+        "paper/figures/fig_conceptual.tex",
+        "paper/frontmatter.tex"
       ],
-      "validation": "2026-12-10: latexmk -Werror exit 0 (85 pages; no undefined references, no overfull boxes); compliance-matrix.tex built twice with no undefined references (4 pages, 28 comments: 23 complied, 2 in the plan, 1 partly, 1 outside the manuscript, 1 pending); revised pages inspected as images. Not yet reviewed by the team or the adviser. 2026-12-11 (second round, team requests): latexmk -Werror exit 0 (87 pages; no undefined references, no overfull boxes); compliance matrix 4 pages, no undefined references (23 complied, 1 answered orally, 2 in the plan, 1 outside the manuscript, 1 pending); Figure 3.1 inspected as an image. Third pass, 2026-12-11 (Objective 1, variables framework, Table 3.1): latexmk -Werror exit 0 (87 pages, 0 overfull); compliance matrix 5 pages, no undefined references."
+      "validation": "2026-12-10: latexmk -Werror exit 0 (85 pages; no undefined references, no overfull boxes); compliance-matrix.tex built twice with no undefined references (4 pages, 28 comments: 23 complied, 2 in the plan, 1 partly, 1 outside the manuscript, 1 pending); revised pages inspected as images. Not yet reviewed by the team or the adviser. 2026-12-11 (second round, team requests): latexmk -Werror exit 0 (87 pages; no undefined references, no overfull boxes); compliance matrix 4 pages, no undefined references (23 complied, 1 answered orally, 2 in the plan, 1 outside the manuscript, 1 pending); Figure 3.1 inspected as an image. Third pass, 2026-12-11 (Objective 1, variables framework, Table 3.1): latexmk -Werror exit 0 (87 pages, 0 overfull); compliance matrix 5 pages, no undefined references. Title change and comment No. 29, 2026-12-11: latexmk -Werror exit 0 (87 pages, 0 overfull); compliance matrix 5 pages, 29 comments, no undefined references."
     }
   ]
 }
