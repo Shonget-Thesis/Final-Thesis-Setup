@@ -51,7 +51,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in ("code/colab", "code/prototype", "code/analysis"):
+for p in ("code/colab", "code/scheduling/prototype", "code/analysis"):
     sys.path.insert(0, str(ROOT / p))
 import innovation_snr_screen as ins  # noqa: E402
 import noise_color_screen as ncs  # noqa: E402
@@ -202,7 +202,7 @@ def main():
                            "r": invariant_residual(g_t, g_s),
                            "rough_share": float(np.mean(rbp.band_roughness(g_t) > rbp.band_roughness(g_s)))}
                     for a, x in outs.items():
-                        audio = r_.e._decode(ctx, x).astype(np.float32)
+                        audio = r_.e.decode(ctx, x).astype(np.float32)
                         rec[f"utmos_{a}"] = float(utmos(torch.from_numpy(audio).unsqueeze(0), 24000))
                     rec["needed"] = bool(rec["utmos_CPQH"] - rec["utmos_CPH8"] > NEEDED)
                     cases.append(rec)

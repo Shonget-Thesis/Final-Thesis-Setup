@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in ("code/colab", "code/prototype", "code/analysis"):
+for p in ("code/colab", "code/scheduling/prototype", "code/analysis"):
     sys.path.insert(0, str(ROOT / p))
 import innovation_snr_screen as ins  # noqa: E402
 import noise_color_screen as ncs  # noqa: E402
@@ -46,7 +46,7 @@ def band_shape(f):
 
 def main():
     import local_candidate_screen as ls
-    import snr_drift as sd
+    from router import prompt_snr as sd
     import soundfile as sf
     white = {c["utt_id"]: c for c in json.loads((OFF / "noise_color_screen.json").read_text(encoding="utf-8"))["cases"]
              if c["condition"] == "white25"}
@@ -66,7 +66,7 @@ def main():
             ctx = r.e.prepare(prompt, sr, it["prompt_text"], it["gt_text"], int(it["input_seed"]))
             outs = {"STU": r.student(ctx, ctx["step_cond"], [0.0] + list(ls.TAUS)),
                     "W8": r.student(ctx, r.teacher(ctx, ls.sway(16), 8)[8], ls.TAUS)}
-            score = {a: float(utmos(torch.from_numpy(r.e._decode(ctx, x).astype(np.float32)).unsqueeze(0), 24000))
+            score = {a: float(utmos(torch.from_numpy(r.e.decode(ctx, x).astype(np.float32)).unsqueeze(0), 24000))
                      for a, x in outs.items()}
             case = {"utt_id": row["utt_id"], "condition": "nb68", "snr": float(sd.estimate_prompt_snr(prompt, sample_rate=sr)),
                     "snr_inn": float(s_inn), "flatness": float(flat), **{f"utmos_{a}": v for a, v in score.items()},

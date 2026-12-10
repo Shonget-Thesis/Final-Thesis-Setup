@@ -1,6 +1,6 @@
-"""Local web server for the SNR + Invariant Residual (SNR_R) prototype.
+"""Local web server for the payload-router prototype (SNR + Invariant Residual, SNR_R).
 
-    .venv\\Scripts\\python code\\prototype\\server.py            (then open http://127.0.0.1:8765)
+    .venv\\Scripts\\python code\\scheduling\\prototype\\server.py            (then open http://127.0.0.1:8765)
 
 The page (web/index.html) opens at once; the model loads in the background. Jobs run one at a time on the CPU, and each
 step (student draft, 8-interval teacher steps, invariant residual decision, student completion) is streamed live.
@@ -19,8 +19,11 @@ import uvicorn
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 
-import engine as eng
-import snr_invariant as si
+import examples as ex
+import pipeline as pl
+import schedule
+from calibration import development_presets as presets
+from router import SNR_GATE_DB
 
 WEB = Path(__file__).resolve().parent / "web"
 app = FastAPI(title="SNR + Invariant Residual prototype")
@@ -33,7 +36,7 @@ EXAMPLES = {}
 def _load_engine(threads):
     STATE["loading"] = True
     try:
-        STATE["engine"] = eng.Engine(threads=threads)
+        STATE["engine"] = pl.Pipeline(threads=threads)
     except Exception as exc:  # shown on the page instead of crashing the server
         STATE["error"] = f"{type(exc).__name__}: {exc}"
         traceback.print_exc()
@@ -43,7 +46,7 @@ def _load_engine(threads):
 
 RECORDED = {}
 RISK_CAL = None
-EXP034_QUALITY = eng.ROOT / "research/experiments/EXP-034-invariant-residual/results/quality.csv"
+EXP034_QUALITY = ex.ROOT / "research/experiments/EXP-034-invariant-residual/results/quality.csv"
 
 
 def _exp034_rows():
@@ -69,15 +72,16 @@ def _recorded():
 
 
 def _risk_calibration():
-    """Run fixed-sequence binomial Learn-Then-Test calibration on EXP-034 dev rows for status reporting."""
+    """Re-derive the development presets from the EXP-034 dev rows with the pilot's test, for status reporting.
+    These are exploratory thresholds, not the Chapter 3 calibration (calibration/learn_then_test.py)."""
     global RISK_CAL
     if RISK_CAL is None:
         rows = _exp034_rows()
         RISK_CAL = (
             {
                 "source": "EXP-034 dev speakers 31-60 (n=240, clean=30)",
-                "ltt_15": si.calibrate_ltt(rows, alpha=0.15, delta=0.10),
-                "ltt_10": si.calibrate_ltt(rows, alpha=0.10, delta=0.10),
+                "ltt_15": presets.calibrate_pilot_threshold(rows, alpha=0.15, delta=0.10),
+                "ltt_10": presets.calibrate_pilot_threshold(rows, alpha=0.10, delta=0.10),
             }
             if rows
             else {}
@@ -88,8 +92,8 @@ def _risk_calibration():
 def _examples():
     if not EXAMPLES:
         try:
-            for it in eng.development_examples():
-                if (eng.DATA_DIR / it["prompt_wav_rel"]).exists():
+            for it in ex.development_examples():
+                if (ex.DATA_DIR / it["prompt_wav_rel"]).exists():
                     EXAMPLES[it["utt_id"]] = it
         except Exception:
             traceback.print_exc()
@@ -104,6 +108,8 @@ def index():
 @app.get("/api/status")
 def status():
     e = STATE["engine"]
+    k = schedule.DEFAULT_PATH
+    cost = schedule.path_cost(k)
     return {
         "method": "snr_invariant",
         "ready": e is not None,
@@ -111,23 +117,25 @@ def status():
         "error": STATE["error"],
         "threads": getattr(e, "threads", None),
         "load_seconds": getattr(e, "load_seconds", None),
-        "missing": eng.missing_files(),
+        "missing": pl.missing_files(),
         "examples": len(_examples()),
-        "conditions": list(eng.OFFLINE_CONDITIONS),
-        "lambda_presets": si.LAMBDA_R_PRESETS,
-        "default_lambda_r": si.DEFAULT_LAMBDA_R,
+        "conditions": list(ex.OFFLINE_CONDITIONS),
+        "lambda_presets": presets.LAMBDA_R_PRESETS,
+        "default_lambda_r": presets.DEFAULT_LAMBDA_R,
         "risk_calibration": _risk_calibration(),
-        "gate_db": si.SNR_GATE_DB,
-        "commit_step": si.COMMIT_STEP,
-        "passes": si.METHOD_PASSES,
-        "teacher_passes": si.TEACHER_PASSES,
-        "draft_passes": si.DRAFT_PASSES,
-        "student_passes": si.STUDENT_PASSES,
-        "reference_passes": si.W8_REFERENCE_PASSES,
-        "paper_passes": si.P25_PAPER_PASSES,
-        "teacher_grid": si.TEACHER_GRID[:si.COMMIT_STEP + 1],
-        "draft_tau": si.DRAFT_TAU,
-        "student_taus": si.STUDENT_RESTART_TAUS,
+        "gate_db": SNR_GATE_DB,
+        "path": k,
+        "candidate_paths": list(schedule.CANDIDATE_PATHS),
+        "commit_step": k,
+        "passes": cost["total"],
+        "teacher_passes": cost["teacher"],
+        "draft_passes": cost["draft"],
+        "student_passes": cost["student"],
+        "reference_passes": schedule.RELEASED_PASSES,
+        "paper_passes": schedule.PAPER_PASSES,
+        "teacher_grid": schedule.ROUTER_GRID[:k + 1],
+        "draft_tau": schedule.DRAFT_TAU,
+        "student_taus": schedule.finishing_taus(k),
     }
 
 
@@ -144,10 +152,10 @@ def example_audio(utt_id: str, condition: str = "clean"):
     if it is None:
         raise HTTPException(404, "unknown example")
     try:
-        audio, sr = eng.load_example(it, condition)
+        audio, sr = ex.load_example(it, condition)
     except ValueError as exc:
         raise HTTPException(400, str(exc))
-    return Response(eng.wav_bytes(audio, sr), media_type="audio/wav")
+    return Response(ex.wav_bytes(audio, sr), media_type="audio/wav")
 
 
 def _read_upload(data):
@@ -174,12 +182,12 @@ def _run(job_id, args):
                 seed=args["seed"], lam_r=args["lam_r"], compare_reference=args["compare"],
                 progress=lambda e: job["events"].append(e),
             )
-        audio = {"output": eng.wav_bytes(res.pop("audio"))}
+        audio = {"output": ex.wav_bytes(res.pop("audio"))}
         for key in ("unstabilized", "reference"):
             branch = res.get(key)
             if branch and "audio" in branch:
-                audio[key] = eng.wav_bytes(branch.pop("audio"))
-        audio["prompt"] = eng.wav_bytes(args["prompt"], args["sr"])
+                audio[key] = ex.wav_bytes(branch.pop("audio"))
+        audio["prompt"] = ex.wav_bytes(args["prompt"], args["sr"])
         job["audio"] = audio
         job["result"] = res
         job["status"] = "done"
@@ -191,7 +199,7 @@ def _run(job_id, args):
 
 @app.post("/api/jobs")
 async def create_job(source: str = Form("example"), utt_id: str = Form(""), condition: str = Form("clean"),
-                     prompt_text: str = Form(""), text: str = Form(...), lam_r: float = Form(si.DEFAULT_LAMBDA_R),
+                     prompt_text: str = Form(""), text: str = Form(...), lam_r: float = Form(presets.DEFAULT_LAMBDA_R),
                      seed: int = Form(-1), compare: bool = Form(False), file: UploadFile = File(None)):
     if STATE["engine"] is None:
         raise HTTPException(503, STATE["error"] or "The model is still loading.")
@@ -203,7 +211,7 @@ async def create_job(source: str = Form("example"), utt_id: str = Form(""), cond
         if it is None:
             raise HTTPException(404, "unknown example")
         try:
-            prompt, sr = eng.load_example(it, condition)
+            prompt, sr = ex.load_example(it, condition)
         except ValueError as exc:
             raise HTTPException(400, str(exc))
         prompt_text = prompt_text.strip() or it["prompt_text"]

@@ -40,7 +40,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in ("code/colab", "code/prototype", "code/analysis"):
+for p in ("code/colab", "code/scheduling/prototype", "code/analysis"):
     sys.path.insert(0, str(ROOT / p))
 import exp032_bank_pitch_screen as bs  # noqa: E402
 import run_selective_handover_prelim as sh  # noqa: E402
@@ -65,9 +65,10 @@ def _f0(audio):
 
 class Runner:
     def __init__(self):
-        import engine as en
+        import examples as en
+        import pipeline
         self.en = en
-        self.e = en.Engine()
+        self.e = pipeline.Pipeline()
         self.torch = self.e.torch
         self.passes = 0
 
@@ -142,7 +143,7 @@ class Runner:
         info = {"kappa_mean": float(kappa.mean())}
         self.last_t8 = e16[8][0, plen:, :].numpy().astype(np.float32)
         mels = {a: v[0, plen:, :].numpy().astype(np.float32) for a, v in out.items()}
-        audio = {a: self.e._decode(ctx, v).astype(np.float32) for a, v in out.items()}
+        audio = {a: self.e.decode(ctx, v).astype(np.float32) for a, v in out.items()}
         return mels, audio, info
 
 
