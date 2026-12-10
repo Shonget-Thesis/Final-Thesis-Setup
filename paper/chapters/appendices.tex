@@ -61,6 +61,8 @@ Suppose that, after the prompt is cut into 25~ms pieces, the loudest half of the
 \]
 This is above the gate $\theta=20$~dB, so the prompt does not look noisy, and the decision is left to the residual.
 
+\phead{Basis of the 20~dB gate} The gate value is taken from two sources. First, 20~dB is the level that the LibriTTS corpus, a standard corpus for TTS research derived from LibriSpeech, uses to separate clean speech from noisy speech: recordings with an estimated SNR below 20~dB were excluded from its clean subsets \parencite{zen2019libritts}. A prompt below this level is therefore noisier than what TTS research usually treats as clean recording conditions, and it is reasonable to assume that the teacher may copy its noise. LibriTTS estimated the SNR with waveform amplitude distribution analysis \parencite{kim2008wada}, while \Cref{eq:snr} compares the loudest and quietest parts of the prompt, so the two estimates are not identical; 20~dB is used as a reference level, not as an equivalent measurement. Second, the team's earlier experiments used the same gate (Appendix~\ref{app:prelim-timing}). There, it passed many prompts with 18 to 22~dB noise as clean, which is why the method does not rely on the gate alone: the gate only handles prompts that are clearly noisy, and the residual handles the rest. Because the exact value remains a judgment, the calibration will be repeated with the gate at 15 and 25~dB as a sensitivity analysis (Section~\ref{sec:robust}).
+
 \subsection{Step 3: Quantile Projection}
 \label{app:calc-quantile}
 
@@ -158,6 +160,8 @@ Even with no excess failures at all, a threshold can be accepted only if $(1-\al
 n \ \ge\ \frac{\ln(0.10/3)}{\ln(0.95)} \approx 66.3,
 \]
 so at least 67 calibration speakers are needed; for a single path ($\delta$ instead of $\delta/3$) the limit would be 45. With 200 calibration speakers, Table~\ref{tab:app-ltt} shows that a threshold can still be accepted with up to four excess failures.
+
+The 200 calibration speakers of Step~7 are an illustrative choice, about three times this minimum. At the minimum of 67, a single excess failure would already block a threshold ($\P(\mathrm{Bin}(67,0.05)\le1)\approx0.146>0.033$), so almost every threshold would fail and the router would fall back to the released system; with 200, a threshold can be accepted with up to four. The final number will be fixed in the study protocol, within the 666 speakers of the corpus after the development and test speakers are set aside (Section~\ref{sec:data}).
 
 \subsection{Step 9: Role and Effect of Every Equation}
 \label{app:calc-eqguide}
@@ -288,5 +292,61 @@ Three findings shaped Chapter~\ref{sec:method}:
 \item \textbf{The student alone is a strong competitor.} The student restarted from its own draft had the best quality at 3 passes but the least pitch variety. Chapter~\ref{sec:method} therefore includes it as a compared system and fixes in advance a test of whether the router's variety justifies the teacher's passes.
 \end{enumerate}
 The run used few speakers and a threshold chosen without a statistical test, so these figures are not evidence for the final method. Severe reverberation and telephone-band prompts remained difficult for every system.
+
+\FloatBarrier
+
+% =====================================================================
+% Appendix C (11 Dec 2026, proposal-defense revisions): the root-cause table
+% (comments 12 and 28) and the claims table (comment 26), moved out of the
+% main text at the team's request.
+% =====================================================================
+\clearpage
+\section[APPENDIX C.\ PROBLEM ANALYSIS AND CLAIMS OF THE STUDY]{Problem Analysis and Claims of the Study}
+\label{app:rca}
+
+\subsection{Root Causes of the Problem}
+\label{app:rca-table}
+
+Table~\ref{tab:rootcause} traces each problem described in Section~\ref{sec:problem} back to its root cause, and each cause to the part of the study, and the research question, that addresses it.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Root causes of the problem}
+\label{tab:rootcause}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+\textbf{Observed problem} & \textbf{Root cause} & \textbf{What the study does} \\
+\midrule
+Each utterance costs 21 forward passes in the released system & The teacher accounts for 18 of the 21 passes, because each guided step runs the network twice (classifier-free guidance) & Shortens the teacher path; measures cost and quality (RQ1) \\
+A shorter teacher can harm the speech when the prompt is degraded & The teacher's estimate is computed with the prompt as a guide and can copy its noise and channel; a teacher with fewer steps has had less opportunity to settle the speech (Appendix~\ref{app:prelim-fixed}) & Measures both payloads on clean and degraded prompts (RQ1) \\
+Correcting every handover would lose quality on clean prompts & A correction that removes copied noise also removes part of the teacher's detail, including the variety in intonation that teacher guidance was introduced to restore & Chooses between the teacher's estimate and the corrected version for each utterance (RQ2) \\
+A per-utterance choice can fail without warning & No established measure states how often such a choice fails where the released system does not & Calibrates the choice with Learn-Then-Test against the released system's own failures (RQ2) \\
+Published results do not show behavior on degraded prompts & DMOSpeech~2 reports averages over clean test sets only & Evaluates per prompt condition and on a second dataset (RQ3) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Claims of the Study}
+\label{app:claims}
+
+The study makes six claims about the proposed method, listed in Table~\ref{tab:claims} with the way each will be tested. Two of them follow from the definitions and are proved in Chapter~\ref{sec:method}; the other four depend on data and will be accepted only if the stated test supports them on the test speakers. None of them is assumed in advance.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Claims of the study and how each will be tested}
+\label{tab:claims}
+\begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}p{0.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{1.9cm}@{}}
+\toprule
+\textbf{No.} & \textbf{Claim} & \textbf{How it will be tested} & \textbf{Section} \\
+\midrule
+1 & Every candidate path costs fewer forward passes than the released system, for every input and whichever payload is chosen. & Proved from the procedure (Proposition~\ref{prop:cost}); counted passes checked against Table~\ref{tab:cost} & \ref{sec:baseline}, \ref{sec:tools} \\
+2 & The corrected payload is unchanged by steady noise and channel effects copied from the prompt, and keeps the teacher's timing. & Proved (Proposition~\ref{prop:invariance}); checked on real outputs and reported per prompt condition & \ref{sec:quantile}, \ref{sec:obj1} \\
+3 & With confidence at least $1-\delta$, every calibrated path fails where the released system does not on at most a share $\alpha$ of new inputs. & Learn-Then-Test calibration (Proposition~\ref{prop:ltt}); observed excess-failure rate on the test split with an exact interval, and repeated random re-divisions & \ref{sec:obj3}, \ref{sec:verify} \\
+4 & The residual detects damaged prompts that the SNR check misses. & Router against the SNR-only router on every path, per prompt condition & \ref{sec:compared} \\
+5 & The teacher's passes add prosodic variety that the student alone does not give. & One-sided Wilcoxon signed-rank test of the router's $\mathrm{CV}_{f_0}$ against the student restarted from its draft, fixed in advance & \ref{sec:stats} \\
+6 & On at least one path, the router's quality is not worse than the released system's. & Two one-sided tests of equivalence with margins fixed before testing, overall and per condition & \ref{sec:stats} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \FloatBarrier
