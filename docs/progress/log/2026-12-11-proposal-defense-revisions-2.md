@@ -65,3 +65,8 @@ Specific Objective 1 now reads, as chosen by the team: "Reproduce the released s
 - Section 1.4: the sentence that made the objectives its subjects was reworded to follow the team's writing rule.
 - Compliance matrix: No. 29 added (complied); summary now 29 comments, 24 complied.
 - Checks: latexmk -Werror exit 0, 87 pages, 0 overfull; compliance matrix 5 pages, no undefined references; title page inspected as an image.
+
+## Compliance matrix cleanup (team request)
+
+- Removed No. 24 ("The panel may still send written comments"), the summary paragraph and the sources line. Former Nos. 25–29 are now Nos. 24–28 (equations 24, claims 25, enhancement 26, root cause 27, title 28); earlier notes in this log use the old numbers.
+- Checks: compliance matrix 5 pages, no undefined references; latexmk -Werror rerun below.
