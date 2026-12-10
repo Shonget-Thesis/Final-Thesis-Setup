@@ -20,7 +20,15 @@
 % result values (outputs are symbols or "will be reported"); every
 % display equation has a "where:" list and a List of Equations entry;
 % objectives appear only in headings and in the workflow (Table 3.2).
+% 10 Dec 2026 (proposal-defense revisions): reader's guide, claims of the
+% study (Table 3.1), changes to the released system (Table 3.3), what the
+% projection keeps and drops, both routing branches and parameters, basis of
+% the 20 dB gate with a gate sensitivity analysis, calibration-size example,
+% and pointers to the equation guide (Appendix A).
 % =====================================================================
+
+This chapter follows the order in which the study will be carried out. Section~\ref{sec:design} states the design and the claims the study will test; Section~\ref{sec:architecture} describes the architecture and what the method changes in the released system; Section~\ref{sec:workflow} lists every step; Section~\ref{sec:setup} gives the data, measures and tools shared by all stages; Sections~\ref{sec:obj1} to~\ref{sec:obj4} explain the stage of each specific objective; and Section~\ref{sec:ethics} covers ethics. Each stage begins by naming the steps of Table~\ref{tab:steps} that it covers. Terms are defined in Section~\ref{sec:terms}, and Appendix~\ref{app:calc} works through every numbered equation with a sample computation and its effect on the output (Table~\ref{tab:app-eqguide}).
+
 
 % =====================================================================
 \subsection{Research Design}
@@ -31,6 +39,26 @@ This study will use a quantitative experimental design combined with algorithm d
 The study will follow the three specific objectives (Section~\ref{sec:workflow}). It will first reproduce the released system and describe the two payloads on development speakers. It will then formulate the router and, with Learn-Then-Test, calibrate its threshold for each candidate path on separate calibration speakers. Finally, it will evaluate every calibrated path against the established systems on unseen test speakers and a second dataset; comparing the paths will show which one gives the lowest cost while keeping excess failures within the stated limit.
 
 All comparisons will be paired: every system will synthesize the same inputs from the same random starting values, and no network will be retrained. The prompt condition and the number of calibration speakers will be varied; the networks, the candidate paths, the seeds and the hardware will be held fixed. The unit of analysis will be the speaker, with one sentence per speaker in the calibration and test groups. Results on the development speakers, including those of Appendix~\ref{app:snr-r}, will be treated as exploratory. The study will measure speech quality, prosodic variety, computing cost and risk, not clinical or user outcomes.
+
+The study makes six claims about the proposed method, listed in Table~\ref{tab:claims} with the way each will be tested. Two of them follow from the definitions and are proved in this chapter; the other four depend on data and will be accepted only if the stated test supports them on the test speakers. None of them is assumed in advance.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Claims of the study and how each will be tested}
+\label{tab:claims}
+\begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}p{0.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{1.9cm}@{}}
+\toprule
+\textbf{No.} & \textbf{Claim} & \textbf{How it will be tested} & \textbf{Section} \\
+\midrule
+1 & Every candidate path costs fewer forward passes than the released system, for every input and whichever payload is chosen. & Proved from the procedure (Proposition~\ref{prop:cost}); counted passes checked against Table~\ref{tab:cost} & \ref{sec:baseline}, \ref{sec:tools} \\
+2 & The corrected payload is unchanged by steady noise and channel effects copied from the prompt, and keeps the teacher's timing. & Proved (Proposition~\ref{prop:invariance}); checked on real outputs and reported per prompt condition & \ref{sec:quantile}, \ref{sec:obj1} \\
+3 & With confidence at least $1-\delta$, every calibrated path fails where the released system does not on at most a share $\alpha$ of new inputs. & Learn-Then-Test calibration (Proposition~\ref{prop:ltt}); observed excess-failure rate on the test split with an exact interval, and repeated random re-divisions & \ref{sec:obj3}, \ref{sec:verify} \\
+4 & The residual detects damaged prompts that the SNR check misses. & Router against the SNR-only router on every path, per prompt condition & \ref{sec:compared} \\
+5 & The teacher's passes add prosodic variety that the student alone does not give. & One-sided Wilcoxon signed-rank test of the router's $\mathrm{CV}_{f_0}$ against the student restarted from its draft, fixed in advance & \ref{sec:stats} \\
+6 & On at least one path, the router's quality is not worse than the released system's. & Two one-sided tests of equivalence with margins fixed before testing, overall and per condition & \ref{sec:stats} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 % =====================================================================
 \subsection{System Architecture}
@@ -64,6 +92,28 @@ Quantile projection & Payload $Q(\hat x_1,s_0)$ & Added, inference & No pass \\
 Residual scorer & Invariant residual $r(\hat x_1,s_0)$ & Added, inference & No pass \\
 Payload router $\pi_{k,\hat\lambda_k}$ & Chooses $\hat x_1$ or $Q(\hat x_1,s_0)$ & Added, inference & No pass \\
 Calibrator & Sets $\hat\lambda_k$ for each path with a guarantee & Added, offline & Run once \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:changes} sets the released system and the proposed method side by side. The method changes the generation process in three places: the teacher's path, an added student draft, and the choice of payload at the handover. It adds two components to the architecture, the router and the offline calibrator. Everything else, including all network weights, the duration predictor and the vocoder, is used as released.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{What the proposed method changes in the released system}
+\label{tab:changes}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Part} & \textbf{Released DMOSpeech~2} & \textbf{Proposed payload router} & \textbf{Purpose of the change} \\
+\midrule
+Teacher path & 8 guided steps on the 16-interval grid, stop after $s=0.25$; 18 passes & $k\in\{2,4,6\}$ larger steps on the 8-interval grid, stop at $t_k$; $2k+2$ passes & Lower cost; the four-step path reaches the released handover point in half the steps \\
+Student draft & None & One student pass from noise, $s_0$ & Supplies clean loudness values and the reference for the residual \\
+Payload & Always the teacher's estimate $\hat x_1$ & $\hat x_1$ or the quantile projection $Q(\hat x_1,s_0)$, chosen per utterance & Removes copied prompt noise only when needed \\
+Decision & None & Router: $Q$ if $\hat S<\theta$ or $r>\hat\lambda_k$, else $\hat x_1$ & Protects degraded prompts and keeps the teacher's detail on clean ones \\
+Student finish & 3 steps from $j=1$ & $4-k/2$ steps from $j=k/2$ & Restarts exactly at the teacher's stopping point \\
+Threshold & --- & $\hat\lambda_k$ per path from Learn-Then-Test, set once offline & States how often the router may fail where the released system does not \\
+Fallback & --- & Released system if no threshold passes & Never worse than the released system \\
+Cost per utterance & 21 passes & $C(k)=10$, 13 or 16 passes & 52\%, 38\% or 24\% fewer passes \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -117,7 +167,7 @@ Table~\ref{tab:steps} lists the fifteen steps of the methodology, grouped into t
 11 & Measure on the test speakers how often the method fails where the released system does not, with a confidence interval; repeat the calibration on random re-divisions of the speakers. & Calibration, test & \ref{sec:verify} \\
 12 & Run all compared systems (Table~\ref{tab:systems}), including the router on every candidate path, on the test split and on LibriSpeech-PC. & Test, LibriSpeech-PC & \ref{sec:compared} \\
 13 & Compare forward passes, running time on the Tesla T4, WER, SIM, UTMOS, pitch variety and failure rates with paired statistical tests and tests of equivalence, and compare the candidate paths with one another. & Test, LibriSpeech-PC & \ref{sec:stats} \\
-14 & Report results per prompt condition; calibrate on clean prompts and test on damaged ones; repeat calibration with fewer speakers and with a larger tolerance. & Calibration, test & \ref{sec:robust} \\
+14 & Report results per prompt condition; calibrate on clean prompts and test on damaged ones; repeat calibration with fewer speakers, with a larger tolerance, and with the SNR gate at 15 and 25~dB. & Calibration, test & \ref{sec:robust} \\
 \midrule
 15 & Report all results, including negative ones. & --- & \ref{sec:workflow} \\
 \end{longtable}
@@ -189,7 +239,7 @@ $k$ & number of guided Euler steps the teacher takes before the handover \\
 $\mathcal K$ & set of candidate teacher paths, fixed before calibration \\
 $t_k$ & commit point of path $k$ on the 8-interval grid
 \end{whereterms}
-These are the only points of the 8-interval grid that coincide with a point of the student's schedule, $\tau_{k/2}$, so the student can restart exactly where the teacher stops. The 8-interval grid consists of every second point of the 16-interval grid, so the four-step path reaches $t_4=t_8^{(16)}$, exactly the point where the released system hands over, in four steps of twice the size instead of eight; the two-step path hands over earlier and the six-step path later. Each path will be calibrated and evaluated separately (Sections~\ref{sec:obj3} and~\ref{sec:obj4}), and within one configuration the same path is used for every input. Before the payload is chosen, the student makes a quick first attempt at the whole output directly from noise, the draft,
+These are the only points of the 8-interval grid that coincide with a point of the student's schedule, $\tau_{k/2}$, so the student can restart exactly where the teacher stops. The 8-interval grid consists of every second point of the 16-interval grid, so the four-step path reaches $t_4=t_8^{(16)}$, exactly the point where the released system hands over, in four steps of twice the size instead of eight; the two-step path hands over earlier and the six-step path later. The saving therefore comes mainly from taking fewer, larger teacher steps, not only from stopping earlier. That the shorter paths keep quality is not assumed: both payloads of every path are measured against the released system (Section~\ref{sec:obj1}), and calibration accepts a threshold for a path only if its excess failures stay within the limit, so a path whose shorter teacher harms the speech falls back to the released system (Proposition~\ref{prop:fallback}). Each path will be calibrated and evaluated separately (Sections~\ref{sec:obj3} and~\ref{sec:obj4}), and within one configuration the same path is used for every input. Before the payload is chosen, the student makes a quick first attempt at the whole output directly from noise, the draft,
 \begin{equation}
 s_0 = \varepsilon_0 + g(\varepsilon_0, 0),
 \label{eq:draft}
@@ -222,7 +272,7 @@ forward passes. In particular, the released system costs $2\cdot9+0+3=21$ passes
 \[
 C(k)=2(k+1)+1+\big(4-k/2\big)=\tfrac32k+7,
 \]
-for every input and whichever payload it selects; every candidate path costs less than the released system. The draft accounts for one of these passes even when the teacher's estimate is handed over, because the residual needs it.
+for every input and whichever payload it selects; every candidate path costs less than the released system. For the three paths, $C(2)=10$, $C(4)=13$ and $C(6)=16$ passes, a saving of 52\%, 38\% and 24\% of the released system's 21 passes (\Cref{eq:saving}). The draft accounts for one of these passes even when the teacher's estimate is handed over, because the residual needs it.
 \end{proposition}
 \begin{proof}
 Each guided evaluation runs the teacher once with and once without the condition; each student step and the draft run the student once (Algorithm~\ref{alg:baseline}, \Cref{eq:draft}). The released system makes $k=8$ Euler steps and one endpoint evaluation, $e=9$, with $j=1$. The router with path $k$ makes $k$ Euler steps and one endpoint evaluation, $e=k+1$, computes the draft, $u=1$, and finishes from $j=k/2$, so $n_s=4-k/2$. The quantile projection, the residual and the SNR estimate (Section~\ref{sec:obj2}) involve no network.
@@ -288,13 +338,13 @@ $C$ & forward passes per utterance (Prop.~\ref{prop:cost}) \\
 \subsubsection{Data and Splits}
 \label{sec:data}
 
-The corpus will be Seed-TTS test-en, whose prompts come from Common Voice \parencite{anastassiou2024seedtts,ardila2020commonvoice}; it is the English test set used by DMOSpeech~2 \parencite{li2025dmospeech2}, so the reproduced baseline can be compared with published numbers. It contains 1,088 utterances from 666 prompt speakers. The speakers will be divided at random into three groups, called splits, with no speaker in more than one split (Table~\ref{tab:splits}). The splits will use $n_{\text{dev}}+n+n_{\text{test}}$ of the 666 speakers and one sentence per speaker; speaker identity is taken from the prompt recording. The development split will serve the characterization stage and the fixing of the minimum quality levels; the calibration split will serve only the calibration of the threshold of each path; and the test split will serve the check of the guarantee and the comparisons. Keeping the speakers separate prevents the threshold from being tuned to voices it is later tested on, and one sentence per speaker keeps the inputs close to independent, which the guarantee of Proposition~\ref{prop:ltt} requires. The development runs of Appendix~\ref{app:snr-r} used development speakers only, so the calibration and test speakers will be new to the method.
+The corpus will be Seed-TTS test-en, whose prompts come from Common Voice \parencite{anastassiou2024seedtts,ardila2020commonvoice}; it is the English test set used by DMOSpeech~2 \parencite{li2025dmospeech2}, so the reproduced baseline can be compared with published numbers. It contains 1,088 utterances from 666 prompt speakers. The speakers will be divided at random into three groups, called splits, with no speaker in more than one split (Table~\ref{tab:splits}). The splits will use $n_{\text{dev}}+n+n_{\text{test}}$ of the 666 speakers and one sentence per speaker; speaker identity is taken from the prompt recording. Each input is one sentence: the speaker's prompt recording with its transcript, and the target text to be spoken in that voice. The development split will serve the characterization stage and the fixing of the minimum quality levels; the calibration split will serve only the calibration of the threshold of each path; and the test split will serve the check of the guarantee and the comparisons. Keeping the speakers separate prevents the threshold from being tuned to voices it is later tested on, and one sentence per speaker keeps the inputs close to independent, which the guarantee of Proposition~\ref{prop:ltt} requires. The development runs of Appendix~\ref{app:snr-r} used development speakers only, so the calibration and test speakers will be new to the method.
 
 A second test set, the test-clean portion of LibriSpeech-PC \parencite{meister2023librispeechpc}, will be used only for testing and never for development or calibration. Its audio is LibriSpeech test-clean \parencite{panayotov2015librispeech} and its transcripts are the LibriSpeech-PC versions with punctuation and capitalization restored. It differs from Seed-TTS test-en in source (read audiobooks rather than crowd-sourced recordings), so it checks whether the threshold calibrated on Seed-TTS speakers carries over to a new source. One utterance per speaker will be used, chosen in the manifest before testing. Because the guarantee covers only inputs like those used in calibration, results on this set will be reported as a check of how well the method transfers, not as part of the guarantee.
 
 Before the splits are drawn, a list called the manifest will record every selected utterance with its speaker, transcripts, duration, split and assigned prompt condition, and it will not change after the experiments begin. An utterance will be excluded only for reasons fixed in advance, namely a missing transcript or audio that cannot be read, and every exclusion will be listed with its reason. A synthesis run that fails or produces unusable audio will be rerun once with the same seeds; if it fails again, it will be counted as a quality failure of that system rather than removed. If the released system itself fails to produce audio for an input, the input will be kept and its reference output will count as a failure.
 
-\phead{Prompt conditions} Every prompt will be synthesized under eight conditions (Table~\ref{tab:conditions}). The clean condition uses the prompt as recorded. The other seven add a kind of damage that a real recording can have. The signal-to-noise ratio, in decibels (dB), states how much louder the speech is than the added noise; a lower value means a noisier prompt. White noise at 15~dB, a steady hiss clearly heard behind the speech, tests a clearly noisy prompt. Three moderate conditions at 25~dB, with white, pink and high-pass noise, add damage that is audible but that a simple loudness-based check can mistake for a clean recording, as the panel requested; the three noises differ in which frequencies carry their energy. Reverberation (echo of a room), a telephone line and background babble test damage that changes the prompt's timing or frequency range rather than adding a steady noise. All added noise is generated from a seed fixed for each input. Within an input, every system uses the same random starting values (Section~\ref{sec:baseline}), so differences between systems are paired.
+\phead{Prompt conditions} Every prompt will be synthesized under eight conditions (Table~\ref{tab:conditions}). The clean condition uses the prompt as recorded. The other seven add a kind of damage that a real recording can have. The signal-to-noise ratio, in decibels (dB), states how much louder the speech is than the added noise; a lower value means a noisier prompt. White noise at 15~dB, a steady hiss clearly heard behind the speech, tests a clearly noisy prompt. Three moderate conditions at 25~dB, with white, pink and high-pass noise, add damage that is audible but that a simple loudness-based check can mistake for a clean recording, as the panel requested; the three noises differ in which frequencies carry their energy. Reverberation (echo of a room), a telephone line and background babble test damage that changes the prompt's timing or frequency range rather than adding a steady noise. Together, these conditions add the static (white) and pink noise suggested at the proposal defense, and other kinds of damage, to every prompt of the dataset. No prompt will be denoised or enhanced, and because no network is trained there is no training data to preprocess; the damage is added only so that the method can be tested on it. All added noise is generated from a seed fixed for each input. Within an input, every system uses the same random starting values (Section~\ref{sec:baseline}), so differences between systems are paired.
 
 \begin{table}[!htbp]
 \centering\small
@@ -612,6 +662,8 @@ A strictly increasing $g_b$ preserves every comparison $\hat x_{1,b}(t)<\hat x_{
 
 Put simply, the projection is unaffected by any steady noise or channel effect that the teacher copied from the prompt, and no other payload with this property keeps more of the teacher's estimate. This explains both the use and the cost of the projection. It removes the copied noise, because such conditions cannot change the time order; but it also removes everything about the teacher's estimate except its time order, including any loudness detail that made the teacher's output more expressive. This loss is why the router will not project every input (\Cref{eq:objective}).
 
+\phead{What is kept and what is dropped} The projection keeps, for every generated frame and every band, the teacher's time order: when each band rises and falls, which carries the timing and the intonation contour. It drops the teacher's own values in each band, that is, its loudness levels, including any noise floor copied from the prompt and any loudness detail that made its output more expressive; these are replaced by the draft's values. No frame or band is removed, and no other feature is selected or passed to the student. The router itself reads only two numbers, the prompt SNR estimate $\hat S$ and the residual $r$.
+
 \subsubsection{Invariant Residual}
 \label{sec:residual}
 
@@ -657,7 +709,7 @@ Moreover, if the draft's sorted values lie at or below the teacher's in a band, 
 In band $b$, $Q$ places $s_{0,b,(k)}$ at the frame that holds $\hat x_{1,b,(k)}$, so the squared difference summed over frames is $\sum_k(\hat x_{1,b,(k)}-s_{0,b,(k)})^2$. For two empirical distributions with $n$ equally weighted points on the real line, the optimal coupling pairs order statistics \parencite{peyre2019computational}, so this sum is $nW_2^2(\hat\mu_b,\hat\nu_b)$. A noise floor acts through \Cref{eq:condition} with $h_b=1$, which is strictly increasing, so $Q$ is unchanged by Proposition~\ref{prop:invariance}; and $g_b(z)=\tfrac12\log(e^{2z}+\nu_b)>z$, so every teacher order statistic moves up, and every term $(g_b(\hat x_{1,b,(k)})-s_{0,b,(k)})^2$ with $\hat x_{1,b,(k)}\ge s_{0,b,(k)}$ grows.
 \end{proof}
 
-The Wasserstein distance of \Cref{eq:w2} measures how far apart two sets of values are: in each band, it compares the quietest teacher value with the quietest draft value, the second quietest with the second quietest, and so on. Together, the three propositions describe what the residual detects. It ignores timing (Proposition~\ref{prop:null}); it measures how far the teacher's range of loudness values in each band has moved from the draft's (\Cref{eq:w2}); and steady background noise copied from the prompt pushes it upward. Unlike the prompt SNR estimate, it looks at what the teacher actually produced rather than at the prompt, so it can respond to damage that the prompt check mistakes for a clean recording.
+The Wasserstein distance of \Cref{eq:w2} measures how far apart two sets of values are: in each band, it compares the quietest teacher value with the quietest draft value, the second quietest with the second quietest, and so on. Together, the three propositions describe what the residual detects. It ignores timing (Proposition~\ref{prop:null}); it measures how far the teacher's range of loudness values in each band has moved from the draft's (\Cref{eq:w2}); and steady background noise copied from the prompt pushes it upward. Unlike the prompt SNR estimate, it looks at what the teacher actually produced rather than at the prompt, so it can respond to damage that the prompt check mistakes for a clean recording. When the teacher's estimate is poor because of a damaged prompt, the teacher has not missed the noise; it has copied it, which raises its values in the affected bands above the draft's. This raises the residual, and the router then hands over the projection, which keeps the teacher's timing with the draft's values. When the teacher's estimate is good, the residual stays low and the student continues from the teacher's own estimate.
 
 \subsubsection{Prompt SNR Estimate}
 \label{sec:snr}
@@ -678,7 +730,7 @@ $\mathrm{clip}_{[0,50]}$ & limits the value to between 0 and 50~dB
 It is computed on the prompt before its volume is adjusted, and set to 0~dB when the prompt is shorter than two pieces.
 \end{definition}
 
-The gate $\theta$ will be fixed before calibration, at the value used in the earlier experiments (Appendix~\ref{app:prelim}), rather than calibrated. Keeping it fixed leaves the calibration with only the path and the residual threshold to choose, so the guarantee of Section~\ref{sec:obj3} applies to exactly the rule that will be used. The gate serves as a cheap first check for prompts that are clearly noisy; prompts that it passes are left to the residual.
+The gate will be fixed before calibration at $\theta=20$~dB, the value used in the earlier experiments (Appendix~\ref{app:prelim}), rather than calibrated. This value is a design choice, not a value taken from the literature: no published study gives an SNR threshold for deciding what a TTS teacher should hand over. In the earlier experiments the gate caught every prompt with 15~dB noise but passed many prompts with 18 to 22~dB noise as clean (Appendix~\ref{app:prelim-timing}); this is why the residual was added, and why the gate is used only as a cheap first check for prompts that are clearly noisy, while prompts that it passes are left to the residual. Keeping $\theta$ fixed leaves the calibration with only the path and the residual threshold to choose, so the guarantee of Section~\ref{sec:obj3} applies to exactly the rule that will be used. Because the value is a judgment, the calibration will also be repeated with the gate at 15 and 25~dB as a sensitivity analysis (Section~\ref{sec:robust}).
 
 \subsubsection{Routing Rule and Properties}
 \label{sec:properties}
@@ -704,7 +756,7 @@ $k$ & teacher path, one of $\mathcal K$
 \end{whereterms}
 \end{definition}
 
-That is, the router uses the corrected payload when the prompt is clearly noisy or when the teacher's values have moved too far from the draft's, and trusts the teacher otherwise. Algorithm~\ref{alg:handover} states the router as it runs during generation.
+That is, the router uses the corrected payload when the prompt is clearly noisy or when the teacher's values have moved too far from the draft's, and trusts the teacher otherwise. The rule has two branches and two parameters (Figure~\ref{fig:method}). If either condition holds (\enquote{yes}), the student receives the projection $Q(\hat x_1,s_0)$; if neither holds (\enquote{no}), it receives the teacher's estimate $\hat x_1$. The gate $\theta=20$~dB is fixed beforehand and is the same for every path; the residual threshold $\hat\lambda_k$ is set separately for each path by calibration. The two branches cost the same. Algorithm~\ref{alg:handover} states the router as it runs during generation.
 
 \begin{algorithm}[!htbp]
 \caption{Risk-calibrated payload router during generation}
@@ -857,7 +909,7 @@ $\delta$ & allowed probability that calibration accepts an unsafe threshold on s
 $\lvert\mathcal K\rvert$ & number of candidate paths, 3 \\
 $\ln$ & natural logarithm
 \end{whereterms}
-\Cref{eq:zerofail} links the three quantities that the user of the method chooses: a smaller tolerance or a higher confidence needs more calibration speakers, and testing more candidate paths needs more as well, because each path receives a smaller share of $\delta$. The tolerance and the confidence are design choices; Learn-Then-Test leaves both to the user \parencite{angelopoulos2025ltt}. The values of $\alpha$, $\delta$ and the other settings of the study will be fixed in the study protocol before calibration and reported with the results; Appendix~\ref{app:calc-size} shows the calculation for one choice of values. Because the choice of $\alpha$ is a judgment, the calibration will also be repeated at a larger tolerance as a sensitivity analysis.
+\Cref{eq:zerofail} links the three quantities that the user of the method chooses: a smaller tolerance or a higher confidence needs more calibration speakers, and testing more candidate paths needs more as well, because each path receives a smaller share of $\delta$. The tolerance and the confidence are design choices; Learn-Then-Test leaves both to the user \parencite{angelopoulos2025ltt}. The values of $\alpha$, $\delta$ and the other settings of the study will be fixed in the study protocol before calibration and reported with the results; Appendix~\ref{app:calc-size} shows the calculation for one choice of values: with $\alpha=0.05$ and $\delta=0.10$, \Cref{eq:zerofail} requires at least 67 calibration speakers for three paths, or 45 for one. The 200 calibration speakers of Appendix~\ref{app:calc-ltt} are an example above this minimum, which still allows a threshold to be accepted with up to four excess failures; the final number will be set in the protocol within the 666 speakers of the corpus, after the development and test speakers are set aside. Because the choice of $\alpha$ is a judgment, the calibration will also be repeated at a larger tolerance as a sensitivity analysis.
 
 \subsubsection{Verifying the Guarantee and Reporting the Thresholds}
 \label{sec:verify}
@@ -924,7 +976,7 @@ The same ratio will be reported for measured generation time on the Tesla T4. Fo
 \subsubsection{Robustness}
 \label{sec:robust}
 
-Three robustness questions follow from the assumptions of Proposition~\ref{prop:ltt}. The first concerns prompt conditions: the excess-failure rate and the quality measures will be reported for each of the eight conditions, and the thresholds will also be calibrated on clean prompts only and tested on each damaged condition, to see how the guarantee and the residual behave when the prompts met in use differ from those used in calibration. The second concerns the number of calibration speakers: the calibration will be repeated on random subsets of calibration speakers of several sizes, $R$ times each, and the study will report how often each path's threshold is accepted, the resulting routing rate and the observed risk, which shows how much data a user of the method needs. The third concerns the tolerance: the calibration will be repeated at a larger tolerance, as stated in Section~\ref{sec:calsize}. Transfer to a new source will be checked on LibriSpeech-PC with the thresholds calibrated on Seed-TTS.
+Four robustness questions follow from the assumptions of Proposition~\ref{prop:ltt} and from the settings fixed before calibration. The first concerns prompt conditions: the excess-failure rate and the quality measures will be reported for each of the eight conditions, and the thresholds will also be calibrated on clean prompts only and tested on each damaged condition, to see how the guarantee and the residual behave when the prompts met in use differ from those used in calibration. The second concerns the number of calibration speakers: the calibration will be repeated on random subsets of calibration speakers of several sizes, $R$ times each, and the study will report how often each path's threshold is accepted, the resulting routing rate and the observed risk, which shows how much data a user of the method needs. The third concerns the tolerance: the calibration will be repeated at a larger tolerance, as stated in Section~\ref{sec:calsize}. The fourth concerns the SNR gate: the calibration will be repeated with $\theta=15$ and $25$~dB, and the routing rate, the accepted thresholds and the observed risk will be compared with those at 20~dB; each of these calibrations carries its own guarantee, and the main results remain those of the gate fixed beforehand. Transfer to a new source will be checked on LibriSpeech-PC with the thresholds calibrated on Seed-TTS.
 
 \subsubsection{Statistical Analysis}
 \label{sec:stats}
