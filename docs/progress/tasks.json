@@ -1248,6 +1248,23 @@
         "docs/progress/log/2026-12-07-deck-pdf-reexport.md"
       ],
       "validation": "2026-12-06: build.py --sync-md built 21 slides; all 21 slides screenshotted after their beats completed and visually checked; PDF re-export pending on a machine with Google Fonts access."
+    },
+    {
+      "id": "PAPER-023",
+      "title": "Apply the proposal-defense revisions to the manuscript and prepare the compliance matrix",
+      "owner": "Mark Vincent D. Limpahan",
+      "status": "review",
+      "updated": "2026-12-10",
+      "acceptance": "Every comment from the December 7, 2026 proposal defense (open forum, adviser's debrief and the comments written on the approved cover) is either addressed in paper/chapters or marked with its status in paper/compliance-matrix.tex, which gives the action and the section and page of each change; no result, citation or approval is invented; latexmk -Werror and the compliance matrix build cleanly.",
+      "evidence": [
+        "paper/chapters/01-introduction.tex",
+        "paper/chapters/03-methodology.tex",
+        "paper/chapters/appendices.tex",
+        "paper/figures/fig_method.tex",
+        "paper/compliance-matrix.tex",
+        "docs/progress/log/2026-12-10-proposal-defense-revisions.md"
+      ],
+      "validation": "2026-12-10: latexmk -Werror exit 0 (85 pages; no undefined references, no overfull boxes); compliance-matrix.tex built twice with no undefined references (4 pages, 28 comments: 23 complied, 2 in the plan, 1 partly, 1 outside the manuscript, 1 pending); revised pages inspected as images. Not yet reviewed by the team or the adviser."
     }
   ]
 }

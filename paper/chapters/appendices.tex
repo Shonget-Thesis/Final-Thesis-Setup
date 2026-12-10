@@ -3,6 +3,8 @@
 % Appendices
 %   A  Sample Calculations (worked example of the planned method)
 %   B  Preliminary Experiments (results that led to the payload router)
+% 10 Dec 2026: Step 9 added (role, effect and sample computation of every
+% numbered equation; proposal-defense revision).
 % 28 Nov 2026: rewritten. The sample simulation, the prototype appendix, the
 % stopping-time investigation details and plans, and the router theory and
 % protocol details were removed (they remain in git history before f38b49d+1).
@@ -156,6 +158,58 @@ Even with no excess failures at all, a threshold can be accepted only if $(1-\al
 n \ \ge\ \frac{\ln(0.10/3)}{\ln(0.95)} \approx 66.3,
 \]
 so at least 67 calibration speakers are needed; for a single path ($\delta$ instead of $\delta/3$) the limit would be 45. With 200 calibration speakers, Table~\ref{tab:app-ltt} shows that a threshold can still be accepted with up to four excess failures.
+
+\subsection{Step 9: Role and Effect of Every Equation}
+\label{app:calc-eqguide}
+
+Chapter~\ref{sec:method} uses 25 numbered equations. Table~\ref{tab:app-eqguide} lists each of them in order with what it computes, how it affects the output of the method, and a sample computation. The sample values are illustrative, as in the steps above, except for the grid points, costs and limits, which follow from the definitions.
+
+{\small
+\setlength{\LTpre}{6pt}\setlength{\LTpost}{6pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.07\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
+\caption{Role, effect on the output and sample computation of every numbered equation}
+\label{tab:app-eqguide} \\
+\toprule
+\textbf{Eq.} & \textbf{What it computes} & \textbf{Effect on the output} & \textbf{Sample computation} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\textit{Table~\ref{tab:app-eqguide} (continued)}} \\
+\toprule
+\textbf{Eq.} & \textbf{What it computes} & \textbf{Effect on the output} & \textbf{Sample computation} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r@{}}{\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+(\ref{eq:grid}) & The time of each teacher grid point. & A smaller $N$ gives larger steps: fewer passes, but a coarser teacher path. & $N=8$, $i=4$: $t_4=1-\cos(\pi/4)=0.2929$, the same point as $i=8$ on the 16-interval grid. \\
+(\ref{eq:endpoint}) & The teacher's estimate of the final mel-spectrogram at a grid point, which is the payload. & Taken earlier (smaller $t_i$), more of the speech is predicted in one jump, so the estimate is rougher. & One value with $x=0.40$, $v=1.20$, $t=0.2929$: $0.40+0.7071\times1.20=1.249$. \\
+(\ref{eq:paths}) & The three candidate teacher paths and their commit points. & A larger $k$ commits later: more teacher detail, more passes. & $t_2=1-\cos(\pi/8)=0.0761$; $t_6=1-\cos(3\pi/8)=0.6173$ (Table~\ref{tab:app-cost}). \\
+(\ref{eq:draft}) & The student's one-pass draft from noise. & Supplies the values of the projection and the reference of the residual; if the draft is poor, the projection inherits its loudness values. & One value with $\varepsilon_0=-0.30$ and $g=1.10$: $s_0=0.80$. \\
+(\ref{eq:cost}) & Forward passes per utterance. & Each extra teacher step adds 2 passes; the draft adds 1. & Released: $2\cdot9+0+3=21$; four-step path: $2\cdot5+1+2=13$ (Step~1). \\
+(\ref{eq:wer}) & Word error rate of the output. & Higher means less intelligible speech; it enters the failure rule. & 10 target words, 1 substitution and 1 insertion: $(1+0+1)/10=0.20$. \\
+(\ref{eq:sim}) & Speaker similarity of the output to the target recording. & Lower means the voice sounds less like the speaker; it enters the failure rule. & $e_{\text{gen}}=(0.6,0.8)$, $e_{\text{tgt}}=(0.8,0.6)$: $0.96/(1\cdot1)=0.96$. \\
+(\ref{eq:cvf0}) & Pitch variety across seeds. & Higher means more varied melodies; the teacher payload is expected to give more than the projection or the student alone. & One frame, three seeds at 200, 220 and 180~Hz: mean 200, standard deviation 20, so $20/200=0.10$. \\
+(\ref{eq:rtf}) & Real-time factor of synthesis. & Below 1 is faster than real time; fewer passes lower it. & 2.0~s to synthesize 4.0~s of speech: $\mathrm{RTF}=0.5$. \\
+(\ref{eq:failure}) & Whether an output fails the quality rule. & Any one measure past its limit makes the output fail. & Step~6, Table~\ref{tab:app-fail}. \\
+(\ref{eq:floors}) & Minimum SIM and UTMOS levels from the released system on clean development prompts. & A larger $p$ raises the floors, so every system, including the released one, fails more often. & With $p=0.05$ and 100 clean outputs, $s_{\min}$ is close to the fifth-lowest SIM of the released system. \\
+(\ref{eq:objective}) & The highest threshold whose risk stays within $\alpha$. & A higher $\lambda$ sends more inputs to the teacher payload: more variety, more risk. & Estimated by calibration as $\hat\lambda_4=0.25$ in Step~7. \\
+(\ref{eq:excess}) & Whether the router fails where the released system passes. & Counts only failures the router adds, never those both systems share. & Inputs 2 and 4 of Table~\ref{tab:app-fail}: $e=1$; input~3: $e=0$. \\
+(\ref{eq:rate}) & The router's failure rate in terms of the released system's. & A limit on excess failures limits the overall failure rate. & Released system fails on 10\% and $\alpha=0.05$: the router fails on at most 15\%. \\
+(\ref{eq:condition}) & How a steady channel and noise change a log-mel value. & Noise raises quiet values much more than loud ones but keeps their order, so the projection is unchanged. & $h_b=1$, $\nu_b=0.5$: $z=0$ becomes $\tfrac12\ln1.5=0.203$; $z=2$ becomes $\tfrac12\ln(e^4+0.5)=2.005$. \\
+(\ref{eq:quantile}) & The corrected payload: the draft's values in the teacher's time order. & Keeps the teacher's timing and drops its loudness values. & Step~3: $Q=(1.0,\ 2.5,\ 1.5,\ 0.5)$. \\
+(\ref{eq:residual}) & How far the teacher's values are from the draft's. & Larger when the teacher copies noise; zero when only the timing differs. & Step~4: $r\approx0.50$. \\
+(\ref{eq:w2}) & The residual as a distance between sorted values. & A larger shift between the two sets of values in a band gives a larger residual. & Step~3 band: sorted differences $0.5,1,1.5,2.5$; squares sum to $9.75=\lVert\hat x_1-Q\rVert^2$, so $W_2^2=9.75/4=2.44$. \\
+(\ref{eq:snr}) & The prompt's estimated signal-to-noise ratio. & Below $\theta$, the router projects whatever the residual. & Step~2: $\hat S\approx23.0$~dB. \\
+(\ref{eq:policy}) & The payload handed to the student. & \enquote{Yes} passes $Q$, \enquote{no} passes $\hat x_1$; the cost is the same. & Step~5: $r=0.50>0.25$, so $Q$ is passed. \\
+(\ref{eq:emprisk}) & Observed excess-failure rate of one path and threshold. & More excess failures make a threshold harder to accept. & 4 excess failures in 200 inputs: $\hat R=0.02$ (Step~7). \\
+(\ref{eq:pvalue}) & Evidence that a threshold is safe. & Smaller means stronger evidence; accepted when $p\le\delta/3$. & Step~7: $\P(\mathrm{Bin}(200,0.05)\le4)=0.0264\le0.0333$, accepted. \\
+(\ref{eq:guarantee}) & The reliability statement produced by calibration. & A smaller $\alpha$ or $\delta$ is stricter, so fewer thresholds are accepted and more inputs are projected or fall back. & $\alpha=0.05$, $\delta=0.10$: with probability at least 0.90, every calibrated path adds failures on at most 5\% of new inputs. \\
+(\ref{eq:zerofail}) & The minimum number of calibration speakers. & More paths or a stricter $\alpha$ or $\delta$ need more speakers. & Step~8: $\ln(0.10/3)/\ln0.95\approx66.3$, so 67 speakers. \\
+(\ref{eq:saving}) & Share of the released system's passes saved. & Fewer passes give a larger saving. & $1-13/21=0.381$, that is, 38\% (Step~1). \\
+\end{longtable}
+}
 
 \FloatBarrier
 

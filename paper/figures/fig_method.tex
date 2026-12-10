@@ -3,6 +3,8 @@
 % boxes: components added by the method. Every inference-time box shows its
 % forward-pass cost. 27 Nov 2026: the teacher path is one of three candidates
 % (k = 2, 4, 6 steps), each calibrated and evaluated separately (28 Nov).
+% 10 Dec 2026: separate yes/no arrows with the payload each passes, and a note
+% on the two parameters (proposal-defense revision).
 \begin{figure}[!htbp]
 \centering
 \begin{adjustbox}{max width=\linewidth}
@@ -38,9 +40,9 @@
 \draw[arr] (qr.east) -| node[pos=0.3, below, font=\figsmall] {$Q$, $r$} (route.south);
 \draw[arr] (snr.east) -| node[pos=0.3, above, font=\figsmall] {$\hat S$} ($(route.north)+(-0.3,0)$);
 \draw[arr] (cal.west) -| node[pos=0.3, above, font=\figsmall] {$\hat\lambda_k$} ($(route.north)+(0.3,0)$);
-\draw[arr] (route.east) -- (stud.west);
-\node[font=\figsmall, align=center] at ($(route.east)!0.5!(stud.west)+(0,0.42)$) {yes: $Q$};
-\node[font=\figsmall, align=center] at ($(route.east)!0.5!(stud.west)+(0,-0.42)$) {no: $\hat x_1$};
+\draw[arr] (route.north east) -- node[above, font=\figsmall, align=center] {yes: pass\\$Q(\hat x_1,s_0)$} ($(stud.west)+(0,0.35)$);
+\draw[arr] (route.south east) -- node[below, font=\figsmall, align=center] {no: pass\\$\hat x_1$} ($(stud.west)+(0,-0.35)$);
+\node[font=\figsmall, align=left, anchor=north] at (11.6,-2.45) {$\theta=20$ dB: fixed, same for every path\\$\hat\lambda_k$: calibrated for each path};
 \draw[arr] (stud) -- (voc);
 
 % legend and cost line
