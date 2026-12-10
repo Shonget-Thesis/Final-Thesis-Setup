@@ -56,3 +56,12 @@ Nothing was invented. The only new citation was checked against the LibriTTS pap
 ## Objective 1 wording (team's choice)
 
 Specific Objective 1 now reads, as chosen by the team: "Reproduce the released system and measure how its speech quality and computing cost change under clean and noisy prompts when it is modified to use a shorter teacher path that hands over either its own estimate or a corrected version." This frames the stage as a characterization of the modified released system, before the router, distinct from the evaluation in Objective 3. Compliance matrix row 18 updated.
+
+## Title (Dr. Esclamado's comment, recovered) and writing rule
+
+- Re-transcribing recording #29 at about 39:15–40:12 recovered a comment by Dr. Esclamado that the first transcription had garbled: the payload router is the heart of the study but is not in the title; it may be put in the title (not strictly required), and the terms should be consistent so "router" does not confuse readers. A few words remain unclear.
+- Title changed, as chosen by the team, to "An Adaptive Handover Method Using a Risk-Calibrated Payload Router for Teacher-Guided Flow-Matching Text-to-Speech Inference" (frontmatter.tex, main.tex header comment, compliance matrix header with the defended title noted). Historical reports and the concept-defense matrices keep the old title.
+- Background: the method is introduced as "an adaptive handover carried out by a risk-calibrated payload router".
+- Section 1.4: the sentence that made the objectives its subjects was reworded to follow the team's writing rule.
+- Compliance matrix: No. 29 added (complied); summary now 29 comments, 24 complied.
+- Checks: latexmk -Werror exit 0, 87 pages, 0 overfull; compliance matrix 5 pages, no undefined references; title page inspected as an image.
