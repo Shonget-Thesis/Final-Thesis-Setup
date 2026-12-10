@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in ("code/colab", "code/prototype", "code/analysis"):
+for p in ("code/colab", "code/scheduling/prototype", "code/analysis"):
     sys.path.insert(0, str(ROOT / p))
 import cpqh_screen as cq  # noqa: E402
 import noise_color_screen as ncs  # noqa: E402
@@ -87,7 +87,7 @@ def main():
                     payloads = {"CPH8": t8, "CPH8SP": with_prompt(t8, s0, plen), "CPQH": qh,
                                 "CPQHTP": with_prompt(qh, t8, plen), "STUR2": s0}
                     outs = {a: r.student(ctx, p, ls.TAUS[1:]) for a, p in payloads.items()}
-                    audio = {a: r.e._decode(ctx, x).astype(np.float32) for a, x in outs.items()}
+                    audio = {a: r.e.decode(ctx, x).astype(np.float32) for a, x in outs.items()}
                     jobs = {a: pool.submit(sh.f0_track, audio[a]) for a in ARMS}
                     rec = {"utt_id": row["utt_id"], "condition": cond, "seed": s,
                            "prompt_rms_teacher_minus_draft": float(torch.sqrt(torch.mean((t8 - s0)[0, :plen, :] ** 2)))}

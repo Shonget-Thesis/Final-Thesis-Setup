@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in ("code/colab", "code/prototype", "code/analysis"):
+for p in ("code/colab", "code/scheduling/prototype", "code/analysis"):
     sys.path.insert(0, str(ROOT / p))
 import noise_color_screen as ncs  # noqa: E402
 
@@ -91,7 +91,7 @@ def main():
                     t8 = r.teacher(ctx, ls.sway(8), 4)[4]
                     outs = {"STU": r.student(ctx, s0, ls.TAUS), "CPH8": r.student(ctx, t8, ls.TAUS[1:]),
                             "CPQH": r.student(ctx, mc.quantile_payload(s0, t8, plen), ls.TAUS[1:])}
-                    audio = {a: r.e._decode(ctx, x).astype(np.float32) for a, x in outs.items()}
+                    audio = {a: r.e.decode(ctx, x).astype(np.float32) for a, x in outs.items()}
                     jobs = {a: pool.submit(sh.f0_track, audio[a]) for a in ARMS}
                     rec = {"utt_id": row["utt_id"], "condition": cond, "seed": s}
                     for a in ARMS:
