@@ -64,7 +64,7 @@ The calibrator runs once, before deployment. For each candidate teacher path, it
 \textbf{Component} & \textbf{Role} & \textbf{Status} & \textbf{Cost per utterance} \\
 \midrule
 Duration predictor & Sets the number of frames to generate & Frozen & As released \\
-Teacher (F5-TTS) & $k\in\{2,4,6\}$ guided Euler steps on the 8-interval grid and the endpoint estimate at $t_k$ & Frozen & $2k+2$ passes \\
+Teacher (F5-TTS) & $k$ guided Euler steps on the 8-interval grid and the endpoint estimate at $t_k$ & Frozen & $2k+2$ passes \\
 Student (DMOSpeech~2), draft & One step from pure noise, giving $s_0$ & Frozen & 1 pass \\
 Student (DMOSpeech~2), finish & Re-noising steps from the payload, from $j=k/2$ & Frozen & $4-k/2$ passes \\
 Vocoder (Vocos) & Mel-spectrogram to waveform & Frozen & As released \\

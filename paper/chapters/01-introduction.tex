@@ -23,7 +23,8 @@
 % objectives simplified. 11 Dec 2026: root-cause analysis embedded in the
 % problem statement (table moved to Appendix C); background paragraph on cost
 % made general (exact figures go to Chapter 4); objectives say "the released
-% system".
+% system". Later on 11 Dec: Objective 1 rephrased; conceptual framework
+% redrawn as a variables framework.
 % =====================================================================
 
 \subsection{Background of the Study}
@@ -80,7 +81,7 @@ The general objective of this study is to develop and evaluate a training-free, 
 \subsubsection{Specific Objectives}
 Specifically, this study aims to:
 \begin{enumerate}[leftmargin=1.4em]
-\item Measure the speech quality (WER, SIM and UTMOS) and computing cost (forward passes and runtime) of the released system and of the two payloads of each candidate teacher path, the teacher's estimate and its corrected version, under clean and degraded prompts.
+\item Establish the speech quality (WER, SIM and UTMOS) and computing cost (forward passes and runtime) of the released system and of each candidate teacher path with either payload, the teacher's estimate or its corrected version, under clean and degraded prompts, to determine how shortening the teacher changes them.
 \item Define the corrected payload, the residual and the routing rule, prove their properties, and calibrate the router's threshold for each candidate teacher path with Learn-Then-Test (LTT) so that the rate of excess failures stays within a limit and confidence level set beforehand.
 \item Evaluate each calibrated path on new speakers and a second dataset against the released system, the other established configurations and simpler versions of the router in cost, quality, prosodic variety and failure rates, and check whether the rate of excess failures stays within the limit across prompt conditions, calibration sizes and tolerances.
 \end{enumerate}
@@ -89,7 +90,7 @@ Specifically, this study aims to:
 \subsection{Conceptual Framework}
 \label{sec:conceptual}
 
-Figure~\ref{fig:conceptual} shows the conceptual framework of the study. It connects the problem of Section~\ref{sec:problem} with the objectives of Section~\ref{sec:objectives} at the level of ideas, not of components: it shows only the part of the teacher--student system that the study changes and leaves the networks and their internal steps to Chapter~3. The inputs are a speaker prompt, clean or noisy, with the text to be spoken, and a separate group of speakers used only for calibration. The process is the released teacher--student system of DMOSpeech~2 \parencite{li2025dmospeech2}, kept unchanged except for a shorter teacher path and the handover. There, the proposed method decides for each utterance whether the teacher passes its own estimate of the speech or a version corrected for prompt noise, guided by two signals. The router's threshold is set once for each candidate teacher path, by calibration, so that the method fails where the released system does not on no more than a stated share of inputs. The output is the synthesized speech, produced at a fixed cost lower than that of the released system. The full architecture, with every component and its cost, is given in Chapter~3 (Figure~\ref{fig:method}, Section~\ref{sec:architecture}).
+Figure~\ref{fig:conceptual} shows the conceptual framework of the study as a set of variables, which connects the problem of Section~\ref{sec:problem} with the objectives of Section~\ref{sec:objectives}. The independent variables are what the study changes or compares: the teacher path, either the released path or a shorter candidate path; the payload that the teacher hands to the student, either its own estimate or a version corrected for prompt noise, chosen for each utterance; and the prompt condition, clean or degraded. They act through the released teacher--student system of DMOSpeech~2 \parencite{li2025dmospeech2}, with the payload router added and every network weight unchanged. The dependent variables are what the study measures: the computing cost, the speech quality, and the rate of excess failures, that is, failures where the released system does not fail. The calibration settings act as moderating variables: the risk tolerance, the confidence level, the number of calibration speakers and the SNR gate determine which router thresholds can be accepted, and therefore how often the corrected payload is used. The controlled variables are held the same for every system: the network weights, the inputs and random starting values, the hardware, and the released system as the reference against which quality and excess failures are judged. Specific Objective~1 relates the teacher path and payload to cost and quality, Objective~2 calibrates the router under the moderating settings, and Objective~3 tests whether the excess-failure rate stays within the limit. The components that carry out this process are described in Chapter~3 (Figure~\ref{fig:method}, Section~\ref{sec:architecture}).
 
 \input{figures/fig_conceptual}
 
