@@ -52,3 +52,7 @@ Nothing was invented. The only new citation was checked against the LibriTTS pap
 - Calibration size: kept as an appendix clarification (Appendix A, Step 8); no main-text change.
 - Compliance matrix rows 16, 18 and 22 updated.
 - Checks: `latexmk -Werror` exit 0, 87 pages, 0 overfull; compliance matrix 5 pages, no undefined references; Figure 1.1 inspected as an image.
+
+## Objective 1 wording (team's choice)
+
+Specific Objective 1 now reads, as chosen by the team: "Reproduce the released system and measure how its speech quality and computing cost change under clean and noisy prompts when it is modified to use a shorter teacher path that hands over either its own estimate or a corrected version." This frames the stage as a characterization of the modified released system, before the router, distinct from the evaluation in Objective 3. Compliance matrix row 18 updated.

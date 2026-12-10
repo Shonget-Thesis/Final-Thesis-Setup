@@ -81,7 +81,7 @@ The general objective of this study is to develop and evaluate a training-free, 
 \subsubsection{Specific Objectives}
 Specifically, this study aims to:
 \begin{enumerate}[leftmargin=1.4em]
-\item Establish the speech quality (WER, SIM and UTMOS) and computing cost (forward passes and runtime) of the released system and of each candidate teacher path with either payload, the teacher's estimate or its corrected version, under clean and degraded prompts, to determine how shortening the teacher changes them.
+\item Reproduce the released system and measure how its speech quality and computing cost change under clean and noisy prompts when it is modified to use a shorter teacher path that hands over either its own estimate or a corrected version.
 \item Define the corrected payload, the residual and the routing rule, prove their properties, and calibrate the router's threshold for each candidate teacher path with Learn-Then-Test (LTT) so that the rate of excess failures stays within a limit and confidence level set beforehand.
 \item Evaluate each calibrated path on new speakers and a second dataset against the released system, the other established configurations and simpler versions of the router in cost, quality, prosodic variety and failure rates, and check whether the rate of excess failures stays within the limit across prompt conditions, calibration sizes and tolerances.
 \end{enumerate}
