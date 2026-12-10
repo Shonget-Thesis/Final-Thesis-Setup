@@ -4,7 +4,9 @@
 % forward-pass cost. 27 Nov 2026: the teacher path is one of three candidates
 % (k = 2, 4, 6 steps), each calibrated and evaluated separately (28 Nov).
 % 10 Dec 2026: separate yes/no arrows with the payload each passes, and a note
-% on the two parameters (proposal-defense revision).
+% on the two parameters (proposal-defense revision). 11 Dec 2026: the two
+% arrows replaced by a payload node that shows the value of x in each case and
+% where x enters the student's step.
 \begin{figure}[!htbp]
 \centering
 \begin{adjustbox}{max width=\linewidth}
@@ -25,10 +27,11 @@
 \node[prop, text width=2.9cm] (qr) at (7.7,-1.7) {Quantile projection\\$Q(\hat x_1,s_0)$ and\\invariant residual $r$\\(no pass)};
 \node[dec]  (route) at (11.0,0)    {$\hat S<\theta$\\or\\$r>\hat\lambda_k$?};
 % frozen back end
-\node[base] (stud)  at (15.4,0)    {Student: $4-k/2$\\steps from the\\payload, $j=k/2$};
-\node[base] (voc)   at (15.4,-2.6) {Vocos vocoder\\$\rightarrow$ waveform};
+\node[prop, text width=2.6cm] (sel) at (15.0,0) {Payload $x$\\[2pt]yes: $x=Q(\hat x_1,s_0)$\\no: $x=\hat x_1$};
+\node[base, text width=2.9cm] (stud) at (18.7,0) {Student: $4-k/2$ steps\\from $j=k/2$, each\\$\phi=(1-\tau)\varepsilon+\tau x$};
+\node[base] (voc)   at (18.7,-2.6) {Vocos vocoder\\$\rightarrow$ waveform};
 % offline calibrator
-\node[prop] (cal)   at (15.4,2.5)  {Offline calibrator\\(Learn-Then-Test)\\$\rightarrow\hat\lambda_k$ per path};
+\node[prop] (cal)   at (18.7,2.5)  {Offline calibrator\\(Learn-Then-Test)\\$\rightarrow\hat\lambda_k$ per path};
 
 \draw[arr] (in) -- (teach);
 \draw[arr] (in) -- (dur);
@@ -40,8 +43,8 @@
 \draw[arr] (qr.east) -| node[pos=0.3, below, font=\figsmall] {$Q$, $r$} (route.south);
 \draw[arr] (snr.east) -| node[pos=0.3, above, font=\figsmall] {$\hat S$} ($(route.north)+(-0.3,0)$);
 \draw[arr] (cal.west) -| node[pos=0.3, above, font=\figsmall] {$\hat\lambda_k$} ($(route.north)+(0.3,0)$);
-\draw[arr] (route.north east) -- node[above, font=\figsmall, align=center] {yes: pass\\$Q(\hat x_1,s_0)$} ($(stud.west)+(0,0.35)$);
-\draw[arr] (route.south east) -- node[below, font=\figsmall, align=center] {no: pass\\$\hat x_1$} ($(stud.west)+(0,-0.35)$);
+\draw[arr] (route.east) -- (sel.west);
+\draw[arr] (sel.east) -- node[above, font=\figsmall] {$x$} (stud.west);
 \node[font=\figsmall, align=left, anchor=north] at (11.6,-2.45) {$\theta=20$ dB: fixed, same for every path\\$\hat\lambda_k$: calibrated for each path};
 \draw[arr] (stud) -- (voc);
 
